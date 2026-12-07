@@ -155,139 +155,6 @@ h1 em{font-style:italic;font-weight:600;background:linear-gradient(94deg,var(--e
 .view-ghost{position:absolute;left:0;right:0;top:0;z-index:2;pointer-events:none}
 .lead{transition:opacity var(--t-s)}
 
-/* Glasscheiben: der ganze Bestand als Kamm – eine Scheibe je Notiz.
-   Die Scheibe im Ziel schwenkt als Vollkörperglas auf wie ein Buchdeckel;
-   darunter läuft die Notiz aus dem Glas heraus. */
-.scope{margin:0;--pw:26px;padding-bottom:70px}
-.scope-wrap{position:relative}
-.panes{position:relative;height:clamp(150px,19vw,224px);overflow-x:auto;overflow-y:hidden;
-  scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;
-  scrollbar-width:none;cursor:grab;touch-action:pan-x pinch-zoom;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);
-  mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
-.panes::-webkit-scrollbar{display:none}
-.panes.dragging{cursor:grabbing;scroll-snap-type:none}
-.panes-track{display:flex;align-items:center;gap:3px;height:100%;padding-inline:50%;perspective:1100px;width:max-content}
-.pane{position:relative;flex:0 0 auto;width:var(--pw);height:var(--h,58%);padding:0;border:0;background:none;
-  scroll-snap-align:center;cursor:pointer;border-radius:2px;transform-style:preserve-3d;
-  transform:translateY(var(--y,0px)) rotate(var(--rot,0deg));
-  transition:height var(--t-m) cubic-bezier(.2,.8,.2,1),transform var(--t-m) cubic-bezier(.2,.8,.2,1)}
-.pane:focus-visible{outline:none}
-/* geschliffenes Glas: heller Kopf, sattes Mittelstück, dunkler Fuß, Kanten wie Schliff */
-.pane-glass{position:absolute;inset:0;border-radius:2px;
-  background:linear-gradient(180deg,
-    color-mix(in srgb,var(--wc,#F2B33D) 55%,#fff) 0%,
-    var(--wc,#F2B33D) 22%,
-    color-mix(in srgb,var(--wc,#F2B33D) 74%,var(--void)) 62%,
-    color-mix(in srgb,var(--wc,#F2B33D) 38%,var(--void)) 100%);
-  box-shadow:inset 1.5px 0 0 rgba(255,255,255,.42),inset -1.5px 0 0 rgba(0,0,0,.5),
-             2px 0 7px -4px rgba(0,0,0,.85);
-  transition:filter var(--t-m),box-shadow var(--t-m),opacity var(--t-m)}
-/* Lichtkante, die über die Scheibe läuft */
-.pane-glass::after{content:"";position:absolute;left:26%;top:0;bottom:0;width:22%;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.30),transparent);opacity:.75}
-.pane:hover .pane-glass{filter:brightness(1.14)}
-/* Beschriftung im Farbblock: nur die erste Scheibe einer Kategorie trägt sie */
-.pane-label{position:absolute;inset:7px 0 7px;display:flex;align-items:flex-start;justify-content:center;
-  writing-mode:vertical-rl;text-orientation:mixed;transform:rotate(180deg);
-  font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;
-  color:rgba(10,14,20,.8);white-space:nowrap;overflow:hidden;pointer-events:none}
-.pane.is-active{height:var(--ha,86%);transform:translateY(0) rotate(0deg);z-index:6}
-.pane.is-active .pane-glass{filter:brightness(1.09) saturate(1.16);
-  box-shadow:inset 1.5px 0 0 rgba(255,255,255,.6),inset -1.5px 0 0 rgba(0,0,0,.45),
-             0 18px 34px -20px rgba(0,0,0,.95),0 0 30px -8px color-mix(in srgb,var(--wc) 75%,transparent)}
-/* Vollkörperglas: der aufgeschwenkte Buchdeckel mit dem Titel */
-.pane-body{position:absolute;left:calc(var(--pw) - 2px);top:50%;z-index:5;
-  width:clamp(158px,18vw,216px);height:clamp(112px,13vw,148px);
-  display:flex;flex-direction:column;justify-content:flex-end;gap:7px;padding:14px 16px 13px;
-  border-radius:3px 9px 9px 3px;overflow:hidden;text-align:left;pointer-events:none;
-  transform-origin:left center;transform:translateY(-50%) rotateY(-48deg) scaleX(.04);opacity:0;
-  background:linear-gradient(126deg,
-    color-mix(in srgb,var(--wc) 52%,transparent) 0%,
-    color-mix(in srgb,var(--wc) 20%,transparent) 46%,
-    rgba(255,255,255,.16) 100%);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.34),inset 2px 0 0 rgba(255,255,255,.5),
-             0 28px 46px -26px rgba(0,0,0,.95),0 0 40px -14px color-mix(in srgb,var(--wc) 70%,transparent);
-  -webkit-backdrop-filter:blur(8px) saturate(1.3);backdrop-filter:blur(8px) saturate(1.3);
-  transition:transform .26s cubic-bezier(.4,0,1,1),opacity .2s ease}
-.pane-body::after{content:"";position:absolute;left:0;top:0;bottom:0;width:34%;pointer-events:none;
-  background:linear-gradient(100deg,rgba(255,255,255,.22),transparent 78%)}
-/* Lesegrund im Glas: unten eingetrübt, damit der Titel trägt */
-.pane-body::before{content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(0deg,color-mix(in srgb,var(--void) 82%,transparent) 4%,
-             color-mix(in srgb,var(--void) 40%,transparent) 46%,transparent 78%)}
-.pane.is-active .pane-body{opacity:1;transform:translateY(-50%) rotateY(-31deg) scaleX(1)}
-.body-kick{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;
-  color:color-mix(in srgb,var(--text) 68%,transparent);position:relative}
-.body-title{font-size:clamp(14px,1.5vw,16.5px);font-weight:700;line-height:1.24;letter-spacing:-.015em;position:relative;
-  color:var(--text);text-shadow:0 1px 12px color-mix(in srgb,var(--void) 70%,transparent);
-  overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
-/* Ziel: die Fassung in der Mitte, in der die Scheibe steht */
-.scope-aim{position:absolute;left:50%;top:10px;bottom:10px;width:calc(var(--pw) + 16px);transform:translateX(-50%);
-  pointer-events:none;z-index:7}
-.scope-aim i{position:absolute;left:0;right:0;height:10px;border:1px solid var(--line-hi);opacity:.85}
-.scope-aim i:first-child{top:0;border-bottom:0;border-radius:5px 5px 0 0}
-.scope-aim i:last-child{bottom:0;border-top:0;border-radius:0 0 5px 5px}
-/* Der Guss: die Notiz läuft als geschmolzenes Glas nach unten heraus */
-.melt{position:relative;height:56px;pointer-events:none;z-index:2}
-.melt-stream{position:absolute;left:50%;top:-14px;width:clamp(30px,3.4vw,40px);height:76px;margin-left:calc(clamp(30px,3.4vw,40px) / -2);
-  transform-origin:top center;
-  clip-path:polygon(34% 0,66% 0,72% 22%,88% 58%,80% 82%,50% 100%,20% 82%,12% 58%,28% 22%);
-  background:linear-gradient(180deg,
-    color-mix(in srgb,var(--acc) 90%,transparent) 0%,
-    color-mix(in srgb,var(--acc) 58%,transparent) 48%,
-    color-mix(in srgb,var(--acc) 12%,transparent) 100%);
-  filter:drop-shadow(0 8px 16px color-mix(in srgb,var(--acc) 45%,transparent))}
-.melt-drop{position:absolute;left:50%;top:32px;width:15px;height:17px;margin-left:-7.5px;opacity:0;
-  border-radius:50% 50% 54% 54%/62% 62% 38% 38%;background:color-mix(in srgb,var(--acc) 86%,transparent);
-  box-shadow:inset 0 2px 0 rgba(255,255,255,.35);
-  filter:drop-shadow(0 4px 10px color-mix(in srgb,var(--acc) 50%,transparent))}
-.melt-drop.d2{width:11px;height:13px;margin-left:-14px}
-.melt-drop.d3{width:9px;height:11px;margin-left:5px}
-/* die Tropfen sammeln sich – daraus wird die Detailkarte */
-.melt-pool{position:absolute;left:50%;bottom:-6px;width:100%;height:16px;margin-left:-50%;opacity:0;
-  border-radius:50%/100% 100% 60% 60%;transform:scaleX(.06) scaleY(1.6);
-  background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 82%,transparent),
-             color-mix(in srgb,var(--acc) 26%,transparent));
-  filter:blur(.4px) drop-shadow(0 6px 18px color-mix(in srgb,var(--acc) 45%,transparent))}
-.melt.pour .melt-drop.d1{animation:drip .34s .86s cubic-bezier(.4,.05,.8,1) both}
-.melt.pour .melt-drop.d2{animation:drip .34s .97s cubic-bezier(.4,.05,.8,1) both}
-.melt.pour .melt-drop.d3{animation:drip .32s 1.08s cubic-bezier(.4,.05,.8,1) both}
-.melt.pour .melt-pool{animation:pool .9s 1.06s cubic-bezier(.3,.8,.25,1) both}
-@keyframes pool{
-  0%{opacity:0;transform:scaleX(.05) scaleY(1.7)}
-  10%{opacity:1;transform:scaleX(.22) scaleY(1.5)}
-  33%{opacity:1;transform:scaleX(1.02) scaleY(.85)}
-  47%{opacity:.9;transform:scaleX(1) scaleY(.7)}
-  100%{opacity:0;transform:scaleX(1) scaleY(.3)}}
-@keyframes drip{0%{opacity:0;transform:translateY(-8px) scale(.45)}22%{opacity:1;transform:translateY(0) scale(1)}
-  100%{opacity:0;transform:translateY(30px) scaleX(1.5) scaleY(.6)}}
-/* Herausgezoomte Notiz */
-.scope-detail{position:relative;margin:0;transform-origin:top center;border-radius:16px;border:1px solid var(--line);background:var(--glass);
-  box-shadow:var(--shadow-lg);-webkit-backdrop-filter:blur(15px) saturate(1.3);backdrop-filter:blur(15px) saturate(1.3);
-  overflow:hidden;display:flex;gap:18px;align-items:center;padding:16px 18px 16px 24px;text-align:left;
-  transform-origin:top center}
-.scope-detail::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--acc,var(--amber))}
-.scope-detail::after{content:"";position:absolute;left:50%;top:0;width:clamp(120px,22vw,260px);height:2px;
-  transform:translateX(-50%);pointer-events:none;
-  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--acc) 85%,transparent),transparent);
-  box-shadow:0 0 22px 3px color-mix(in srgb,var(--acc) 35%,transparent)}
-.sd-main{flex:1;min-width:0}
-.sd-kick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-family:var(--mono);font-size:11px;
-  letter-spacing:.14em;text-transform:uppercase;color:var(--text-3)}
-.sd-cat{border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);color:var(--acc);border-radius:100px;
-  padding:2px 9px;font-size:10.5px;letter-spacing:.12em;background:none;cursor:pointer;font-family:inherit}
-.sd-cat:hover{background:color-mix(in srgb,var(--acc) 16%,transparent)}
-.scope-detail h2{margin:8px 0 0;font-size:clamp(19px,2.4vw,24px);letter-spacing:-.02em;line-height:1.2;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sd-text{margin:7px 0 0;color:var(--text-2);font-size:14px;line-height:1.55;overflow:hidden;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.sd-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
-.sd-tags .tag{font-size:10px;padding:1px 7px}
-.sd-side{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-.sd-hint{font-family:var(--mono);font-size:11px;color:var(--text-3);white-space:nowrap}
-.sd-empty{color:var(--text-3);font-style:italic;padding:6px 0}
-
 /* ── Steuerleiste ──────────────────────────────────────────── */
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 0 18px;
   border-bottom:1px solid var(--line);margin-bottom:26px}
@@ -420,9 +287,6 @@ h1 em{font-style:italic;font-weight:600;background:linear-gradient(94deg,var(--e
 .pile.open .pile-stack.gruppiert{gap:34px 42px}
 .wb-face.gruppiert{gap:30px 36px}
 .wb-face .tgr{gap:14px}
-.wf-cell.gruppiert{gap:18px}
-.wf-cell .tgr{flex-direction:column;flex-wrap:nowrap;gap:7px}
-.pane.tg-neu{margin-left:24px}
 /* Kategorien verwalten */
 .kat-liste{display:flex;flex-direction:column;gap:2px;max-height:52vh;overflow-y:auto;margin:6px 0 16px}
 .kat-z{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:10px}
@@ -622,161 +486,6 @@ select.field{padding-right:8px}
   font-family:var(--mono,ui-monospace,Menlo,monospace)}
 .pill.danger{background:var(--danger);color:#fff;border-color:transparent;font-weight:600}
 .pill.danger:hover{background:var(--danger);filter:brightness(1.08)}
-/* ── Würfel: Kanban in drei Richtungen ────────────────────── */
-.wf{display:flex;flex-direction:column;gap:18px}
-.cube-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:18px 34px;padding:16px 20px;border-radius:18px;
-  border:1px solid var(--line);background:var(--glass);box-shadow:var(--shadow)}
-.cube{--s:min(340px, 62vw);--gap:calc(var(--s) * var(--gf, .3));position:relative;flex:1 1 440px;
-  max-width:calc(var(--s) * 2.2);height:calc(var(--s) * 2);margin:10px 0;perspective:calc(var(--s) * 4);
-  cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
-.cube.dreht,.cube.dreht *{cursor:grabbing !important}
-.cube-in{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
-  transform-style:preserve-3d;
-  transform:rotateX(var(--rx, 58deg)) rotateZ(var(--rz, -38deg)) translateZ(calc(var(--gap) * var(--top) / -2))}
-@property --top{syntax:'<number>';inherits:true;initial-value:0}
-@property --rx{syntax:'<angle>';inherits:true;initial-value:58deg}
-@property --rz{syntax:'<angle>';inherits:true;initial-value:-38deg}
-.cube-in.tauscht{transition:--top .8s cubic-bezier(.65,0,.35,1)}
-.cube-in.faehrt{transition:--rx .7s cubic-bezier(.65,0,.35,1),--rz .7s cubic-bezier(.65,0,.35,1)}
-/* Achsen im Würfel: Ursprung oben links auf der untersten Ebene */
-.cube-ach{position:absolute;inset:0;pointer-events:none;transform-style:preserve-3d;
-  transform:translateZ(calc(var(--gap) * var(--top) + 12px))}
-.cube-lin{position:absolute;left:0;top:0;border-radius:2px}
-.cube-lin.x{height:3px;width:calc(100% + 26px);background:var(--amber);transform:translate(0,-12px)}
-.cube-lin.y{width:3px;height:calc(100% + 26px);background:var(--teal);transform:translate(-12px,0)}
-.cube-lin.z{height:3px;width:calc(var(--gap) * var(--top) + 14px);background:#9A7BF0;
-  transform-origin:0 50%;transform:translate(-12px,-12px) rotateY(90deg)}
-.cube-lin::after{position:absolute;font:700 13px/1 var(--mono);white-space:nowrap}
-.cube-lin.x::after{content:'→';right:-14px;top:-6px;color:var(--amber)}
-.cube-lin.y::after{content:'↓';left:-5px;bottom:-14px;color:var(--teal)}
-.cube-tit{position:absolute;font:700 12px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
-.cube-tit.x{left:0;width:100%;bottom:calc(100% + 40px);text-align:center;color:var(--amber)}
-.cube-tit.y{right:calc(100% + var(--s) * .3 + 26px);top:50%;color:var(--teal);transform:translate(50%,-50%) rotate(-90deg)}
-.cube-tit.z{right:calc(100% + 22px);bottom:calc(100% + 38px);color:#9A7BF0}
-.cube-cl,.cube-rl{position:absolute;font:600 11.5px/1.15 var(--mono);color:var(--text);text-align:center;
-  overflow:hidden;text-overflow:ellipsis}
-.cube-cl{bottom:calc(100% + 16px);width:calc((100% - 12px) / var(--cols));white-space:nowrap;
-  left:calc(6px + (100% - 12px) * var(--i) / var(--cols))}
-.cube-rl{right:calc(100% + 16px);width:calc(var(--s) * .3);text-align:right;transform:translateY(-50%);white-space:nowrap;
-  top:calc(6px + (100% - 12px) * (var(--i) + .5) / var(--rows))}
-.cube-ll{position:absolute;left:0;top:0;white-space:nowrap;cursor:pointer;
-  transform:translateZ(calc(var(--k) * var(--gap) + 1px)) translate(calc(-100% - 22px), calc(-100% - 6px));
-  transition:transform var(--t-m) cubic-bezier(.2,.8,.2,1),opacity var(--t-s);
-  font:600 12.5px/1 var(--mono);color:var(--text);padding:5px 9px;border-radius:100px;
-  border:1.5px solid #9A7BF0;background:var(--glass-2)}
-.cube-ll.on{color:var(--on-accent);background:var(--amber);border-color:transparent;
-  transform:translateZ(calc(var(--k) * var(--gap) + 11px)) translate(calc(-100% - 22px), calc(-100% - 6px))}
-.cube-ll.aus{opacity:.45}
-.cube-ll:hover{border-color:var(--amber)}
-.cube-ll b{font-weight:500;opacity:.7;margin-left:4px}
-.cube-reset{width:30px;height:30px;border-radius:50%;border:1px solid var(--glass-edge);background:none;cursor:pointer;font-size:14px;line-height:1;color:var(--text-2)}
-.cube-reset:hover{border-color:var(--line-hi);color:var(--amber)}
-.cube-l{position:absolute;inset:0;padding:6px;border-radius:9px;cursor:pointer;
-  border:1px solid color-mix(in srgb,var(--teal) 42%,transparent);
-  background:color-mix(in srgb,var(--glass-2) 70%,transparent);
-  box-shadow:0 0 0 1px rgba(255,255,255,.04) inset,0 10px 24px -14px rgba(0,0,0,.8);
-  transform:translateZ(calc(var(--k) * var(--gap)));transition:transform var(--t-m) cubic-bezier(.2,.8,.2,1),opacity var(--t-s),border-color var(--t-s)}
-.cube-l:hover{transform:translateZ(calc(var(--k) * var(--gap) + 8px));border-color:var(--amber)}
-.cube-l.on{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 16%,var(--glass-2));
-  transform:translateZ(calc(var(--k) * var(--gap) + 10px))}
-.cube-l.aus{opacity:.35}
-.cube-in.tauscht .cube-l,.cube-in.tauscht .cube-ll{transition-duration:.8s,var(--t-s),var(--t-s);
-  transition-timing-function:cubic-bezier(.65,0,.35,1)}
-.cube-g{display:grid;grid-template-columns:repeat(var(--cols),1fr);grid-template-rows:repeat(var(--rows),1fr);gap:4px;width:100%;height:100%}
-.cube-g i{display:grid;place-items:center;border-radius:5px;font:700 calc(var(--s) * .26 / var(--m)) /1 var(--mono);font-style:normal;color:var(--on-accent);
-  background:color-mix(in srgb,var(--teal) calc(var(--c) * 100%),color-mix(in srgb,var(--text-3) 14%,transparent))}
-.cube-l.on .cube-g i{background:color-mix(in srgb,var(--amber) calc(var(--c) * 100%),color-mix(in srgb,var(--text-3) 14%,transparent))}
-.cube-leg{flex:1;min-width:250px;display:flex;flex-direction:column;gap:9px;font-size:13.5px;color:var(--text-2)}
-.cube-ax{display:flex;align-items:center;gap:8px}
-.cube-ax b{color:var(--text);font-weight:600}
-.ax{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;font-size:12px;border:1px solid var(--line);color:var(--text)}
-.ax.x{border-color:color-mix(in srgb,var(--amber) 55%,transparent)}
-.ax.y{border-color:color-mix(in srgb,var(--teal) 55%,transparent)}
-.ax.z{border-color:color-mix(in srgb,#B79BFF 60%,transparent)}
-.wf-sel{height:30px;padding:0 8px;border-radius:100px;border:1px solid var(--glass-edge);background:var(--glass-2);color:var(--text);font-size:13px}
-.wf-dreh{width:30px;height:30px;border-radius:50%;border:1px solid var(--glass-edge);background:none;cursor:pointer;font-size:15px;line-height:1}
-.wf-dreh:hover{border-color:var(--line-hi);color:var(--amber)}
-.cube-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-.cube-tag{border:1px solid var(--line);background:none;border-radius:100px;padding:4px 11px;cursor:pointer;font-size:12.5px;color:var(--text-2)}
-.cube-tag b{font-family:var(--mono);font-weight:500;color:var(--text-3);margin-left:3px}
-.cube-tag:hover{border-color:var(--line-hi);color:var(--text)}
-.cube-tag.on{background:var(--amber);border-color:transparent;color:var(--on-accent);font-weight:600}
-.cube-tag.on b{color:inherit}
-/* ── Würfel klarer: deckende Ebenen, leere Zellen bleiben leer, die
-   gewählte Ebene schwebt deutlich über den anderen ── */
-.cube{--lift:calc(var(--s) * .16)}
-.cube-l{background:var(--surface);border:1px solid var(--line);
-  box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 6px 16px -10px rgba(0,0,0,.45)}
-.cube-l:hover{transform:translateZ(calc(var(--k) * var(--gap) + 4px));border-color:var(--amber)}
-.cube-l.on{background:var(--surface);border:1.5px solid var(--amber);
-  box-shadow:0 18px 34px -16px rgba(0,0,0,.55);transform:translateZ(calc(var(--k) * var(--gap) + var(--lift)))}
-.cube-ll.on{transform:translateZ(calc(var(--k) * var(--gap) + var(--lift) + 1px)) translate(calc(-100% - 22px), calc(-100% - 6px))}
-.cube-l.aus{opacity:.55;filter:saturate(0)}
-.cube-l.aus .cube-g i{color:transparent}
-.cube-ll.aus{opacity:.4}
-.cube-in.gewaehlt .cube-ach{transform:translateZ(calc(var(--gap) * var(--top) + var(--lift) + 4px))}
-.cube{--lift:6px}
-/* Würfel ↔ Liste: was zusammengehört, leuchtet auf */
-.cube-g i.glimmt{outline:3px solid var(--amber);outline-offset:2px;z-index:2}
-.cube-g i.glimmt.leer{border-color:var(--amber)}
-.wf.verbunden .wf-grid .kc{opacity:.35;transition:opacity var(--t-s),box-shadow var(--t-s)}
-.wf.verbunden .wf-grid .kc.glimmt{opacity:1;box-shadow:0 0 0 2px var(--amber),var(--shadow)}
-/* Feste Blickwinkel */
-.cube-in.flach .cube-ll{opacity:0;pointer-events:none}
-.cube-in.flach .cube-ll.on{opacity:1;pointer-events:auto}
-.cube-blicke{display:inline-flex;gap:2px;padding:2px;border-radius:100px;border:1px solid var(--glass-edge)}
-.cube-blick{border:none;background:none;border-radius:100px;padding:4px 10px;cursor:pointer;font-size:12.5px;color:var(--text-2)}
-.cube-blick:hover{color:var(--text)}
-.cube-blick.on{background:var(--amber);color:var(--on-accent);font-weight:600}
-.cube-g{gap:5px}
-.cube-g i{border-radius:6px;color:#fff;
-  background:color-mix(in srgb,var(--teal) calc(35% + var(--c) * 65%),var(--surface))}
-.cube-g i.lo{color:var(--text)}
-.cube-g i.leer{background:none;border:1px dashed color-mix(in srgb,var(--text-3) 35%,transparent)}
-.cube-l.on .cube-g i{background:color-mix(in srgb,var(--amber) calc(35% + var(--c) * 65%),var(--surface))}
-.cube-l.on .cube-g i.leer{background:none;border-color:color-mix(in srgb,var(--amber) 45%,transparent)}
-.cube-lin{opacity:.85}
-.cube-cl,.cube-rl{font-size:12px}
-
-/* ── Desktop: Würfel links (bleibt stehen), Liste rechts ── */
-@media (min-width:1100px){
-  .deck[data-mode="wuerfel"] .wf{--bw:min(1680px, calc(100vw - 2 * var(--pad) - 20px));width:var(--bw);
-    margin-left:calc((100% - var(--bw)) / 2);display:grid;grid-template-columns:minmax(440px, 37%) minmax(0, 1fr);
-    gap:22px;align-items:start}
-  .deck[data-mode="wuerfel"] .cube-wrap{position:sticky;top:84px;flex-direction:column;flex-wrap:nowrap;
-    align-items:stretch;gap:10px;padding:14px 16px;container-type:inline-size}
-  .deck[data-mode="wuerfel"] .cube{flex:none;width:100%;max-width:none;margin:0;
-    --s:min(330px, 46cqi);height:calc(var(--s) * 1.75)}
-  .deck[data-mode="wuerfel"] .cube-in{left:58%}
-  .deck[data-mode="wuerfel"] .cube-leg{min-width:0}
-  .deck[data-mode="wuerfel"] .wf-scroll{grid-column:2;grid-row:1}
-  .deck[data-mode="wuerfel"] .wf-hint{grid-column:2}
-  .deck[data-mode="wuerfel"] .wf-grid{grid-template-columns:96px repeat(var(--cols),minmax(176px,1fr))}
-}
-.wf-scroll{overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
-.wf-grid{display:grid;grid-template-columns:118px repeat(var(--cols),minmax(208px,1fr));gap:8px;min-width:min-content}
-.wf-c{border-radius:12px;min-width:0}
-.wf-corner{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--text-3);align-self:end;padding:0 4px 8px;line-height:1.4}
-.wf-h,.wf-rh{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-2);
-  display:flex;align-items:center;gap:8px}
-.wf-h{padding:8px 12px;border-bottom:2px solid color-mix(in srgb,var(--amber) 45%,transparent);border-radius:0}
-.wf-rh{padding:12px 10px;align-items:flex-start;flex-direction:column;gap:4px;border-right:2px solid color-mix(in srgb,var(--teal) 45%,transparent);border-radius:0}
-.wf-h span,.wf-rh span{color:var(--text-3);letter-spacing:.06em}
-.wf-h[data-v="erledigt"]{color:var(--teal)}
-.wf-rh[data-v="hoch"],.wf-h[data-v="hoch"]{color:var(--danger)}
-.wf-cell{position:relative;display:flex;flex-direction:column;gap:7px;padding:8px;min-height:92px;
-  border:1px dashed var(--line);background:color-mix(in srgb,var(--glass) 60%,transparent);
-  transition:border-color var(--t-s),background var(--t-s)}
-.wf-cell.ziel{border:1px solid var(--amber);background:color-mix(in srgb,var(--amber) 12%,var(--glass))}
-.kc{position:relative;padding:9px 10px 10px 12px;border-radius:10px;cursor:grab;text-align:left;
-  background:var(--glass-2);border:1px solid var(--glass-edge);box-shadow:var(--shadow);
-  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
-  transition:transform var(--t-s),box-shadow var(--t-s),opacity var(--t-s),border-color var(--t-s)}
-.kc::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--acc)}
-.kc:hover{border-color:color-mix(in srgb,var(--acc) 55%,transparent);transform:translateY(-1px)}
-.kc:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
-.kc.dragging{opacity:.3}
-.kc.done .kc-t{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--text) 40%,transparent);color:var(--text-2)}
 /* Ablegen von E-Mails */
 .ablage{position:fixed;inset:0;z-index:400;pointer-events:none;opacity:0;transition:opacity var(--t-s);
   box-shadow:inset 0 0 0 3px var(--amber);border-radius:14px}
@@ -786,54 +495,6 @@ select.field{padding-right:8px}
   box-shadow:0 12px 30px -10px rgba(0,0,0,.45);white-space:nowrap}
 .ablage-k small{font:500 12px/1 var(--mono);opacity:.85}
 .ablage-k small:not(:empty)::before{content:'→ '}
-.wf-cell.ablage-ziel{border:1px solid var(--amber);background:color-mix(in srgb,var(--amber) 16%,var(--glass))}
-.cube-g i.ablage-ziel{background:var(--amber) !important;outline:2px solid var(--amber);outline-offset:1px}
-.cube-l.ablage-ziel{border-color:var(--amber)}
-/* Gestaffelter Stapel erledigter Karten */
-.kc-stapel{display:flex;flex-direction:column;gap:6px}
-.kc-stapel-kopf{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:3px 8px;
-  border:none;border-top:1px dashed var(--line);background:none;cursor:pointer;
-  font:600 10.5px/1.4 var(--mono);letter-spacing:.06em;color:var(--teal)}
-.kc-stapel-kopf i{font-style:normal;color:var(--text-3)}
-.kc-stapel-kopf:hover i{color:var(--amber)}
-.kc-stapel:not(.auf) .kc-stapel-k{display:grid;padding-bottom:calc((var(--n) - 1) * 9px);cursor:pointer}
-.kc-stapel:not(.auf) .kc-stapel-k > .kc{grid-area:1/1;z-index:calc(10 - var(--i));transform-origin:50% 100%;
-  background:var(--surface);transform:translateY(calc(var(--i) * 9px)) scale(calc(1 - var(--i) * .05))}
-.kc-stapel:not(.auf) .kc-stapel-k > .kc:not(:first-child){box-shadow:0 2px 6px -3px rgba(0,0,0,.25)}
-.kc-stapel:not(.auf) .kc-stapel-k > .kc:not(:first-child) > *,
-.kc-stapel:not(.auf) .kc-stapel-k > .kc:not(:first-child)::before{visibility:hidden}
-.kc-stapel:not(.auf) .kc-stapel-k > .kc:nth-child(n+5){visibility:hidden}
-.kc-stapel:not(.auf) .kc-stapel-k:hover > .kc:first-child{transform:translateY(-2px)}
-.kc-stapel.auf .kc-stapel-k{display:flex;flex-direction:column;gap:7px}
-.kc-ghost{position:fixed;z-index:300;pointer-events:none;margin:0;transform:rotate(-2.5deg) scale(1.03);
-  box-shadow:var(--shadow-lg);opacity:.95;cursor:grabbing}
-body.ziehen,body.ziehen *{cursor:grabbing !important}
-.kc-top{display:flex;align-items:center;gap:6px;min-height:20px}
-.kc-dot{width:7px;height:7px;border-radius:50%;background:var(--acc);flex:none}
-.kc-cat{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3);
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
-.kc-acts{display:flex;gap:3px;opacity:0;transition:opacity var(--t-s)}
-.kc:hover .kc-acts,.kc:focus-within .kc-acts{opacity:1}
-.kc-acts button{width:22px;height:22px;display:grid;place-items:center;padding:0;border-radius:6px;border:1px solid var(--line);
-  background:none;cursor:pointer;font-size:12px;line-height:1;color:var(--text-2)}
-.kc-ok:hover{color:var(--teal);border-color:var(--teal)}
-.kc-del:hover{color:var(--danger);border-color:var(--danger)}
-.kc-t{font-size:13.5px;font-weight:650;line-height:1.3;margin-top:3px;overflow-wrap:anywhere}
-.kc-m{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-.kc-chip{font-family:var(--mono);font-size:10px;color:var(--text-3);border:1px solid var(--line);border-radius:100px;padding:1px 7px}
-.kc-neu{align-self:center;margin-top:auto;width:26px;height:26px;border-radius:50%;border:1px dashed var(--line);background:none;
-  color:var(--text-3);cursor:pointer;font-size:15px;line-height:1;opacity:0;transition:opacity var(--t-s),color var(--t-s),border-color var(--t-s)}
-.wf-cell:hover .kc-neu,.kc-neu:focus-visible{opacity:1}
-.kc-neu:hover{color:var(--amber);border-color:var(--amber)}
-.wf-hint{margin:0;font-family:var(--mono);font-size:11px;color:var(--text-3)}
-@media (pointer:coarse){
-  .kc-acts,.kc-neu{opacity:1}
-  .kc-acts button{width:28px;height:28px}
-}
-@media (max-width:720px){
-  .cube{--s:min(300px, 64vw);flex-basis:100%;max-width:100%}
-  .wf-grid{grid-template-columns:84px repeat(var(--cols),minmax(176px,1fr))}
-}
 /* Status-, Prioritäts- und Personenmarken – Leseansicht und Vorschau */
 .s-kanban,.hv-k{display:flex;flex-wrap:wrap;gap:6px}
 .s-kanban{margin:12px 0 0}
@@ -900,12 +561,6 @@ footer a:hover{color:var(--text)}
   .wb-face{padding:12px;gap:11px}
   .sticky.paper{width:104px;height:104px}
   .hero-top{flex-direction:column;align-items:flex-start;gap:6px}
-  .scope{--pw:20px}
-  .panes{height:168px}
-  .pane-body{width:150px;height:104px;padding:11px 12px 10px}
-  .melt{height:44px}
-  .scope-detail{flex-direction:column;align-items:stretch;gap:12px;padding:14px 16px 14px 20px}
-  .sd-side{flex-direction:row;align-items:center;justify-content:space-between}
   .bar-title{justify-content:flex-start}
   .sheet{margin:16px auto 60px;border-radius:14px}
 }
@@ -924,6 +579,132 @@ footer a:hover{color:var(--text)}
   .row{animation:none;opacity:1}
   .sticky,.pane,.pane-glass,.pane::after{transition:none}
 }
+
+/* ═══ Notizbuch neu (07.12.2026): geordnet nach Issue und Art, Notiz-Kreis, Kacheln, Bahnen ═══ */
+:root{--art-info:#7FA9F5;--art-frage:#F2B33D;--art-entscheidung:#63D9C4;--art-todo:#E8697D;--red-ink:#E8697D}
+html[data-theme="light"]{--art-info:#3F6FCB;--art-frage:#B37A00;--art-entscheidung:#1F8A78;--art-todo:#C8394A;--red-ink:#C8394A}
+.nb-buehne{padding:clamp(104px,13vw,136px) 0 0}
+.nb-kopf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:end}
+.nb-lead{font-size:clamp(26px,3.1vw,40px);font-weight:600;font-variation-settings:'wdth' 112;letter-spacing:-.025em;line-height:1.12;color:var(--text-2);max-width:22ch;margin:16px 0 0}
+.nb-lead b{color:var(--text);font-weight:800}
+.nb-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;max-width:440px}
+.nb-chip{--c:var(--amber);display:inline-flex;align-items:center;gap:9px;min-height:36px;padding:5px 14px 5px 11px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer;
+  color:var(--text);background:color-mix(in srgb,var(--c) 13%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);transition:background var(--t-s),transform var(--t-s)}
+.nb-chip:hover{background:color-mix(in srgb,var(--c) 22%,transparent);transform:translateY(-1px)}
+.nb-chip i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent)}
+.nb-chip.an{background:var(--c);color:var(--on-accent)}.nb-chip.an i{background:var(--on-accent)}
+.nb-buehne .stats{margin-top:14px}
+
+/* Notiz-Kreis mit Bögen */
+.nk{--r:136px;margin-top:18px;user-select:none}
+.nk-werk{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
+.nk-bogen{position:relative;height:calc(var(--r)*2 + 30px);min-width:0;outline:none}
+.nk-bt{position:absolute;top:6px;font:500 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--text-3);white-space:nowrap}
+.nk-bogen.r .nk-bt{left:24px}.nk-bogen.l .nk-bt{right:24px}
+.nk-pt{position:absolute;top:50%;display:flex;align-items:center;gap:11px;width:min(270px,100%);padding:6px 10px;border:0;border-radius:14px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;
+  transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .45s}
+.nk-bogen.r .nk-pt{left:0;transform-origin:0 50%}.nk-bogen.l .nk-pt{right:0;flex-direction:row-reverse;text-align:right;transform-origin:100% 50%}
+.nk-pt i{flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--c);background:var(--void)}
+.nk-pt span{min-width:0;line-height:1.25}.nk-pt b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nk-pt small{display:block;font:500 11.5px var(--mono);color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nk-pt.vorn b{font-size:16px;font-weight:800}.nk-pt.vorn{background:color-mix(in srgb,var(--c) 11%,transparent)}
+.nk-pt.vorn i{background:var(--c);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 25%,transparent),0 0 18px var(--c)}
+.nk-kreis{--c:var(--amber);position:relative;width:calc(var(--r)*2);height:calc(var(--r)*2);border-radius:50%;display:grid;place-items:center;
+  transition:width .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1),border-radius .45s cubic-bezier(.2,.8,.2,1)}
+.nk-kreis::before{content:"";position:absolute;inset:-12%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 30%,transparent),transparent 62%);filter:blur(24px);opacity:.6;pointer-events:none}
+.nk-ring{position:absolute;inset:0;border-radius:inherit;border:2px solid color-mix(in srgb,var(--c) 70%,transparent);box-shadow:0 0 24px -6px var(--c)}
+.nk-skala{position:absolute;inset:13px;border-radius:50%;background:repeating-conic-gradient(var(--line) 0 .6deg,transparent .6deg 7.5deg);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));transition:opacity .3s}
+.nk-scheibe{position:absolute;inset:24px;border-radius:inherit;background:var(--glass);border:1px solid var(--glass-edge);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),var(--shadow-lg)}
+.nk-kreis textarea{position:relative;z-index:1;width:64%;height:44%;resize:none;border:0;outline:none;background:transparent;color:var(--text);text-align:center;font:500 16px/1.4 var(--display);padding:0;margin-top:8px}
+.nk-kreis textarea::placeholder{color:var(--text-3)}
+.nk-art{position:absolute;z-index:1;top:48px;left:0;right:0;text-align:center;font:500 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--c)}
+.nk-zahl{position:absolute;z-index:1;bottom:44px;left:0;right:0;text-align:center;font:500 11px var(--mono);color:var(--text-3)}
+.nk-kreis.lang{width:min(380px,48vw);height:calc(var(--r)*2 + 44px);border-radius:28px}
+.nk-kreis.lang .nk-skala{opacity:0}.nk-kreis.lang .nk-scheibe{inset:8px}
+.nk-kreis.lang textarea{width:calc(100% - 46px);height:calc(100% - 100px);text-align:left;font-size:15px}
+.nk-kreis.lang .nk-art{top:24px}.nk-kreis.lang .nk-zahl{bottom:20px}
+.nk-unten{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.nk-kx{font-size:13px;color:var(--text-2)}.nk-kx b{color:var(--text);font-weight:600}
+
+/* Kacheln */
+.nb-kacheln{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin:30px 0 8px}
+.nb-k{--c:var(--amber);position:relative;grid-column:span 3;min-width:0;border-radius:24px;padding:18px 18px 14px;background:var(--glass);border:1px solid var(--glass-edge);overflow:hidden;
+  backdrop-filter:blur(24px) saturate(1.35);-webkit-backdrop-filter:blur(24px) saturate(1.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),var(--shadow)}
+.nb-k::before{content:"";position:absolute;width:260px;height:260px;right:-100px;top:-120px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,color-mix(in srgb,var(--c) 30%,transparent),transparent 66%);opacity:.7}
+.nb-k>*{position:relative}
+.nb-kk{display:flex;align-items:center;gap:11px;margin-bottom:10px}
+.nb-ic{width:40px;height:40px;flex:none;border-radius:13px;display:grid;place-items:center;color:#fff;font:800 17px var(--display);
+  background:linear-gradient(145deg,color-mix(in srgb,var(--c) 68%,#fff) 0%,var(--c) 45%,color-mix(in srgb,var(--c) 62%,#000) 100%);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -6px 12px rgba(0,0,0,.18),0 10px 22px -8px color-mix(in srgb,var(--c) 80%,transparent)}
+.nb-nm{min-width:0;flex:1}.nb-nm small{display:block;font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text-3)}
+.nb-nm b{display:block;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb-zl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:42px;padding:5px 6px;margin:0 -6px;border:0;border-radius:12px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.nb-zl:hover{background:color-mix(in srgb,var(--c) 9%,transparent)}
+.nb-zl span{min-width:0;line-height:1.25}.nb-zl b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb-zl small{display:block;font:500 11px var(--mono);color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb-ok{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--c);cursor:pointer;font-size:13px;display:grid;place-items:center}
+.nb-ok:hover{background:var(--c);color:var(--on-accent);border-color:transparent}
+.nb-leer{font-size:13.5px;color:var(--text-3);margin:6px 0}
+.nb-mehr{font:500 11.5px var(--mono);color:var(--text-3);margin-top:6px}
+.nb-iss{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.nb-iss em{font:normal 600 11px var(--mono);padding:1px 6px;border-radius:999px;color:var(--ac);border:1px solid color-mix(in srgb,var(--ac) 50%,transparent)}
+
+/* Art-Filter in der Steuerleiste */
+.art-seg{display:inline-flex;gap:4px}
+.art-seg button{--c:var(--amber);height:34px;padding:0 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:none;color:var(--text-2);font:inherit;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.art-seg button i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.art-seg button.on{background:var(--c);color:var(--on-accent);border-color:transparent}.art-seg button.on i{background:var(--on-accent)}
+
+/* Art an der Notiz */
+.s-art{display:inline-flex;align-items:center;gap:5px;font:600 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ac)}
+.s-art::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ac)}
+.sticky.erledigt .s-title{text-decoration:line-through;opacity:.6}
+.s-tags .tag.art,.s-tags button.tag{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:100px;padding:2px 10px;font:500 12px var(--mono);background:none;color:inherit}
+.s-tags button.tag{cursor:pointer}.s-tags button.tag:hover{border-color:var(--line-hi)}
+.s-tags .tag.art{color:var(--ac);border-color:color-mix(in srgb,var(--ac) 50%,transparent)}
+
+/* Bahnen: je Issue eine Spur, die Notizen als Perlen in Zeitfolge */
+.bahnen{display:flex;flex-direction:column;gap:14px;padding:4px 0 10px}
+.bahn{--acc:var(--amber);display:grid;grid-template-columns:230px minmax(0,1fr);border-radius:22px;background:var(--glass);border:1px solid var(--glass-edge);overflow:hidden;
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:var(--shadow)}
+.bahn-kopf{position:relative;padding:16px 16px 14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;min-width:0}
+.bahn-kopf::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:var(--acc)}
+.bahn-kopf small{font:500 11px var(--mono);letter-spacing:.12em;color:var(--text-3)}
+.bahn-kopf b{font-size:15.5px;font-weight:700;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.bahn-zahl{display:flex;gap:4px;flex-wrap:wrap;margin-top:auto}
+.bahn-zahl em{font:normal 600 11px var(--mono);padding:1px 7px;border-radius:999px;color:var(--ac);border:1px solid color-mix(in srgb,var(--ac) 50%,transparent)}
+.bahn-kopf .cat-filter{align-self:flex-start;margin-top:4px}
+.bahn-spur{position:relative;overflow-x:auto;overflow-y:hidden;padding:20px 18px 14px;scrollbar-width:thin;overscroll-behavior-x:contain}
+.bahn-faden{position:relative;display:flex;gap:12px;min-width:max-content;align-items:flex-start}
+.bahn-faden::before{content:"";position:absolute;left:8px;right:8px;top:9px;height:2px;border-radius:2px;background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 50%,transparent),var(--line))}
+.perle{--ac:var(--text-3);position:relative;width:188px;padding:24px 0 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.perle::before{content:"";position:absolute;left:4px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--void);border:2px solid var(--ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 18%,transparent);transition:transform .25s}
+.perle.offen::before{background:var(--ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 25%,transparent),0 0 14px var(--ac)}
+.perle:hover::before{transform:scale(1.25)}
+.perle-k{display:block;padding:10px 12px;border-radius:14px;background:var(--glass-2);border:1px solid var(--line);transition:border-color .25s,transform .25s}
+.perle:hover .perle-k{border-color:color-mix(in srgb,var(--ac) 55%,transparent);transform:translateY(-2px)}
+.perle-k em{display:block;font:normal 500 10.5px var(--mono);color:var(--text-3);margin-bottom:4px}
+.perle-k em b{color:var(--ac);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-right:6px}
+.perle-k strong{display:block;font-size:13.5px;font-weight:600;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.perle-k span{display:block;font-size:12px;color:var(--text-2);margin-top:4px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.perle.erledigt strong{text-decoration:line-through;opacity:.6}
+.perle-tag{position:absolute;left:22px;top:0;font:500 10.5px var(--mono);color:var(--text-3);white-space:nowrap}
+
+@media (max-width:980px){.nb-k{grid-column:span 6}.nk{--r:118px}.nk-pt{width:min(220px,100%)}}
+@media (max-width:760px){
+  .nb-kopf{grid-template-columns:1fr}.nb-chips{justify-content:flex-start}
+  .nk-werk{grid-template-columns:1fr}.nk-mitte{order:-1;display:grid;place-items:center}
+  .nk-bogen{height:auto;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px}.nk-bt{display:none}
+  .nk-pt{position:static;transform:none!important;filter:none!important;opacity:1!important;flex:none;width:auto;max-width:210px;scroll-snap-align:center;border:1px solid var(--line)}
+  .nk-bogen.l .nk-pt{flex-direction:row;text-align:left}.nk-kreis.lang{width:min(340px,calc(100vw - 60px))}
+  .nb-k{grid-column:span 12}
+  .bahn{grid-template-columns:1fr}.bahn-kopf{border-right:0;border-bottom:1px solid var(--line);flex-direction:row;flex-wrap:wrap;align-items:center}
+  .bahn-kopf b{flex-basis:100%}.bahn-zahl{margin-top:0}
+  .art-seg{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){.nk-pt,.nk-kreis,.perle::before,.perle-k{transition:none}}
 
 /* ── Druck ─────────────────────────────────────────────────── */
 .print-sheet{display:none}
@@ -1034,19 +815,23 @@ html[data-theme="light"]{
 </header>
 
 <main>
-  <section class="hero">
-    <div class="hero-top">
-      <div class="eyebrow">Wissen · Werkbank Unverricht</div>
-      <div class="hero-count" id="heroCount">001 — 000</div>
+  <section class="hero nb-buehne" aria-label="Heute">
+    <div class="nb-kopf">
+      <div>
+        <div class="hero-top"><div class="eyebrow" id="nbDatum">Wissen · Werkbank Unverricht</div></div>
+        <p class="nb-lead" id="nbLead"></p>
+        <div class="stats" id="stats"></div>
+      </div>
+      <div><div class="hero-count" id="heroCount" style="text-align:right;margin-bottom:10px">001 — 000</div><div class="nb-chips" id="nbChips"></div></div>
     </div>
-    <h1 id="heroTitle"><span>Alles Notierte</span> <em>auf einen Griff.</em></h1>
-    <div class="stats" id="stats"></div>
+    <div class="nk" id="nk" aria-label="Neue Notiz"></div>
   </section>
+  <section class="nb-kacheln" id="nbKacheln" aria-label="Offenes und Entscheidungen"></section>
 
   <section class="controls">
     <input type="text" class="search" id="search" placeholder="Notizen durchsuchen …" aria-label="Notizen nach Titel, Inhalt, Tags und Autor durchsuchen">
     <div class="seg" role="group" aria-label="Sortierung">
-      <button data-sort="kategorie" class="active">Kategorie</button>
+      <button data-sort="kategorie" class="active">Issue</button>
       <button data-sort="az">A–Z</button>
       <button data-sort="neu">Geändert</button>
       <button data-sort="erstellt">Erstellt</button>
@@ -1055,29 +840,15 @@ html[data-theme="light"]{
     <button class="pill" id="merkBtn" type="button">Filter</button>
     <button class="pill" id="grpBtn" type="button" aria-pressed="true" title="Notizen nach Tag, dann Status und Priorität gruppieren">Gruppiert</button>
     <button class="pill" id="catBtn" type="button" hidden></button>
+    <div class="art-seg" id="artSeg" role="group" aria-label="Art"></div>
     <div class="seg" role="group" aria-label="Ansicht">
-      <button data-view="kamm" class="active">Kamm</button>
+      <button data-view="bahnen" class="active">Bahnen</button>
       <button data-view="board">Haufen</button>
       <button data-view="arena">Tafeln</button>
-      <button data-view="wuerfel">Würfel</button>
     </div>
   </section>
 
   <section class="stage" id="stage">
-    <div class="view" id="viewKamm">
-      <div class="scope" id="scope">
-        <div class="scope-wrap">
-          <div class="panes" id="panes" aria-label="Notizen als Glasscheiben – seitlich scrollen">
-            <div class="panes-track" id="panesTrack"></div>
-          </div>
-          <div class="scope-aim" aria-hidden="true"><i></i><i></i></div>
-        </div>
-        <div class="melt" id="melt" aria-hidden="true"><span class="melt-stream"></span>
-          <span class="melt-drop d1"></span><span class="melt-drop d2"></span><span class="melt-drop d3"></span>
-          <span class="melt-pool"></span></div>
-        <div class="scope-detail" id="scopeDetail"></div>
-      </div>
-    </div>
     <div class="view" id="viewDeck">
       <div class="deck" id="deck" aria-label="Notizen"></div>
     </div>
@@ -1148,7 +919,11 @@ html[data-theme="light"]{
         <select id="editorPrio" class="field"><option value="hoch">Hoch</option><option value="mittel" selected>Mittel</option><option value="niedrig">Niedrig</option></select></label>
       <label class="ed-lab">Person
         <input type="text" id="editorPerson" class="field" list="personenListe" placeholder="wer macht es?" autocomplete="off"></label>
-      <datalist id="personenListe"></datalist>
+      <label class="ed-lab">Art
+        <select id="editorArt" class="field"><option value="">–</option><option>Info</option><option>Frage</option><option>Entscheidung</option><option>To-do</option></select></label>
+      <label class="ed-lab">Issue
+        <input type="text" id="editorIssue" class="field" list="issueListe" placeholder="z. B. RQONE00002" autocomplete="off"></label>
+      <datalist id="personenListe"></datalist><datalist id="issueListe"></datalist>
     </div>
     <div class="ed-hint" id="editorHint"></div>
     <div class="ed-toolbar" id="editorToolbar">
@@ -1895,7 +1670,7 @@ WBTor({
   "merkmale": [
     "Notizen als Markdown-Dateien im eigenen Ordner",
     "Kategorien, Tags und Volltextsuche",
-    "Kanban-Würfel: Status, Priorität und Person",
+    "Ordnung nach Issue und Art, offene Fragen und To-dos",
     "Lesen und Schreiben ohne Umweg über die Cloud"
   ],
   "nach": "main .hero",
@@ -2214,21 +1989,47 @@ const notes = RAW.map(([cat,title,d], i) => {
   };
 });
 
+/* Seit 07.12.2026: Beispiele mit Issue und Art – so zeigt das Schaufenster Bahnen, Kacheln und den Notiz-Kreis */
+[['RQONE00001','Abgastemperatur Plausibilisierung','Info','Grenzwerte 850/900 °C aus dem Lastenheft',3,'offen'],
+ ['RQONE00001','Abgastemperatur Plausibilisierung','Frage','Gilt die Grenze auch im Schubbetrieb?',2,'offen'],
+ ['RQONE00001','Abgastemperatur Plausibilisierung','Entscheidung','Filter mit Faktor 0,25 statt gleitendem Mittel',1,'offen'],
+ ['RQONE00001','Abgastemperatur Plausibilisierung','To-do','L3-Anforderung ExhTSens-007 anpassen',0,'offen'],
+ ['RQONE00002','OBD Freigabebedingungen','Frage','Wer prüft die DTC-Liste vor dem Review?',6,'offen'],
+ ['RQONE00002','OBD Freigabebedingungen','Entscheidung','Freigabe erst ab Kühlmittel > 60 °C',5,'offen'],
+ ['RQONE00002','OBD Freigabebedingungen','To-do','Testfälle SWE.5 für Kaltstart ergänzen',4,'erledigt'],
+ ['RQONE00002','OBD Freigabebedingungen','Info','Rückruf Kunde: Termin für Freigabe-Review am Freitag',1,'offen'],
+ ['RQONE00004','DPF Regeneration','To-do','Weakspottest für Rußbeladung > 8 g/l',8,'offen'],
+ ['RQONE00004','DPF Regeneration','Info','Kalibrierung liefert neue Kennlinie bis KW 51',7,'offen']
+].forEach(([iss, ititel, art, title, d, st], k) => {
+  const id = notes.length, mod = daysAgo(d), cre = daysAgo(d);
+  notes.push({ id, title, category:'Arbeit', tags:['Arbeit', iss], accent: shade(CATS.Arbeit, ((id%5)-2)*0.025),
+    created: fmt(cre), createdSort: cre.getTime() + k * 6e5, modified: fmt(mod), modifiedSort: mod.getTime() + k * 6e5,
+    author:'Du', content: CONTENT.Arbeit, filename:null, source:'Schnellnotiz · Kontor',
+    status:st, prio:'mittel', person:'Maik', art, issue:iss, issueTitel:ititel });
+});
+
 alleTagsVereinheitlichen();
 
 /* ───────── Zustand ───────── */
 let curIdx = 0, sortMode = 'kategorie', searchQuery = '';
 let activeCategory = null;     /* gesetzter Kategoriefilter – dann zeigen die Scheiben Tags */
-let viewMode = 'kamm';         /* sichtbare Ansicht: 'kamm', 'board' (Haufen) oder 'arena' (Tafeln) */
-let deckMode = 'board';        /* welche Ansicht in der Bühne unter #deck liegt */
+let viewMode = 'bahnen';       /* sichtbare Ansicht: 'bahnen', 'board' (Haufen) oder 'arena' (Tafeln); Kamm und Würfel seit 07.12.2026 ersetzt */
+let deckMode = 'bahnen';       /* welche Ansicht in der Bühne unter #deck liegt */
 const openPiles = new Set();   /* ausgebreitete Haufen im Whiteboard */
 try {
   const v = localStorage.getItem('noteos.view');
-  if (v === 'board' || v === 'arena' || v === 'kamm' || v === 'wuerfel') viewMode = v;
+  if (v === 'board' || v === 'arena' || v === 'bahnen') viewMode = v;
   if (v === 'liste') viewMode = 'board';                  /* die alte Liste ist abgelöst */
-  if (viewMode !== 'kamm') deckMode = viewMode;
+  deckMode = viewMode;
 } catch(e){}
 const activeTags = new Set();
+/* Art und Issue (seit 07.12.2026) */
+const ARTEN = [['Info','var(--art-info)'],['Frage','var(--art-frage)'],['Entscheidung','var(--art-entscheidung)'],['To-do','var(--art-todo)']];
+const artFarbe = k => (ARTEN.find(a => a[0] === k) || [0,'var(--text-3)'])[1];
+const ISSUE_RE = /^[A-Z][A-Z0-9_-]{2,}\d{4,}$/;
+const issueVon = n => (n && n.issue) || ((n && n.tags) || []).find(t => ISSUE_RE.test(t)) || '';
+const offenArt = n => (n.art === 'Frage' || n.art === 'To-do') && (n.status || 'offen') !== 'erledigt';
+const activeArt = new Set();
 const activeMerk = { status:new Set(), prio:new Set(), person:new Set() };   /* Filter: Status, Priorität, Person */
 const merkAnzahl = () => activeMerk.status.size + activeMerk.prio.size + activeMerk.person.size;
 let view = [];                 /* aktuell sichtbare Notizen in Anzeigereihenfolge */
@@ -2407,7 +2208,8 @@ const deck = $('#deck');
 function filtered(){
   const terms = searchQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let list = terms.length ? notes.filter(n => matchesSearch(n, terms)) : notes.slice();
-  if (activeCategory) list = list.filter(n => n.category === activeCategory);
+  if (activeCategory) list = list.filter(n => gruppeVon(n) === activeCategory || n.category === activeCategory);
+  if (activeArt.size) list = list.filter(n => activeArt.has(n.art));
   if (activeTags.size){
     const at = new Set([...activeTags].map(t => t.toLowerCase()));
     list = list.filter(n => n.tags.some(t => at.has(t.toLowerCase())));
@@ -2424,11 +2226,11 @@ function stickyHtml(n, i, kind){
   const dx = ((n.id*53 % 7) - 3) * 2.2 + i*1.5;
   const dy = i * 7;
   const paper = kind === 'paper';
-  return '<button class="sticky '+(paper ? 'paper' : 'glass')+'" type="button" data-note="'+n.id+'"'
+  return '<button class="sticky '+(paper ? 'paper' : 'glass')+((n.art === 'Frage' || n.art === 'To-do') && n.status === 'erledigt' ? ' erledigt' : '')+'" type="button" data-note="'+n.id+'"'
     + ' style="--acc:'+n.accent+';--rot:'+rot.toFixed(1)+'deg;'
     + (paper ? '' : '--dx:'+dx.toFixed(1)+'px;--dy:'+dy+'px;z-index:'+(40-i)+';')+'"'
     + ' aria-label="'+esc(n.title)+' öffnen">'
-    + '<span class="s-date">'+esc(n.modified)+'</span>'
+    + '<span class="s-date">'+(n.art ? '<span class="s-art" style="--ac:'+artFarbe(n.art)+'">'+esc(n.art)+'</span> ' : '')+esc(n.modified)+'</span>'
     + '<span class="s-title">'+esc(n.title)+'</span>'
     + '<span class="s-text">'+esc(plainExcerpt(n))+'</span></button>';
 }
@@ -2441,8 +2243,8 @@ function sortList(l){
 }
 function groupByCategory(list){
   const by = {};
-  list.forEach(n => (by[n.category] = by[n.category] || []).push(n));
-  return Object.keys(by).sort((a,b)=>a.localeCompare(b,'de'))
+  list.forEach(n => (by[gruppeVon(n)] = by[gruppeVon(n)] || []).push(n));
+  return Object.keys(by).sort((a,b)=>(a.indexOf('issue:') === 0) !== (b.indexOf('issue:') === 0) ? (a.indexOf('issue:') === 0 ? -1 : 1) : gruppeLabel(a).localeCompare(gruppeLabel(b),'de'))
     .map(cat => ({ cat, notes: sortList(by[cat].slice()) }));
 }
 /* Whiteboard 1: je Kategorie ein Haufen Glaskörper. */
@@ -2457,10 +2259,10 @@ function renderBoard(list){
     return '<div class="pile'+(open ? ' open' : '')+'" data-cat="'+esc(g.cat)+'" style="--acc:'+g.notes[0].accent+'">'
       + '<div class="pile-head-row" style="display:flex;align-items:center;gap:10px">'
       + '<button class="pile-head" type="button" aria-expanded="'+(open?'true':'false')+'">'
-      +   '<span class="pile-dot"></span><span class="pile-name">'+esc(g.cat)+'</span>'
+      +   '<span class="pile-dot"></span><span class="pile-name">'+esc(gruppeLabel(g.cat))+'</span>'
       +   '<span class="pile-n">'+pad3(g.notes.length)+'</span>'
       +   '<span class="pile-hint">'+(open ? 'stapeln' : 'ausbreiten')+'</span></button>'
-      + '<button class="cat-filter" type="button" data-cat="'+esc(g.cat)+'" title="Nur diese Kategorie zeigen">nur</button>'
+      + '<button class="cat-filter" type="button" data-cat="'+esc(g.cat)+'" title="Nur diese Gruppe zeigen">nur</button>'
       + '</div>'
       + '<div class="pile-stack'+(open && tagGruppen ? ' gruppiert' : '')+'">'
       +   (open ? ausgebreitet : g.notes.map((n,i) => stickyHtml(n, i, 'glass')).join(''))
@@ -2497,7 +2299,7 @@ function arenaGroups(list){
     return buckets.filter(b => by[b.key]).map(b => ({
       key:b.key, label:b.label, notes:by[b.key].slice().sort((x,y)=>key(y)-key(x)), cat:null }));
   }
-  return groupByCategory(list).map(g => ({ key:g.cat, label:g.cat, notes:g.notes, cat:g.cat }));
+  return groupByCategory(list).map(g => ({ key:g.cat, label:gruppeLabel(g.cat), notes:g.notes, cat:g.cat }));
 }
 function renderArena(list){
   const groups = arenaGroups(list);
@@ -2534,13 +2336,9 @@ function renderArena(list){
     + '</div>'
     + '<div class="wb-main" id="wbMain">' + boards + '</div></div>';
 }
-/* ═══════ Würfel: Kanban in drei Richtungen ═══════
-   Jede Notiz trägt Status, Priorität und Person. Zwei Achsen spannen die
-   Tafel auf (Spalten × Zeilen), die dritte schichtet sie – zusammen ein
-   Würfel. Oben steht er als Bild: je Schicht eine Ebene, je Zelle ein
-   Punkt, dessen Stärke die Anzahl zeigt. Eine Ebene antippen blendet die
-   Tafel auf diese Schicht; ⟳ dreht die Achsen weiter. Karten lassen sich
-   zwischen Zellen ziehen (am Telefon: kurz halten, dann ziehen). */
+/* ═══════ Merkmale: Status, Priorität, Person ═══════
+   Jede Notiz trägt Status, Priorität und Person – als Filter für jede Ansicht.
+   (Bis 07.12.2026 auch als Würfel-Kanban; abgelöst durch Art und Issue.) */
 const STATUS_W = [['offen','Offen'],['arbeit','In Bearbeitung'],['erledigt','Erledigt']];
 const PRIO_W   = [['hoch','Hoch'],['mittel','Mittel'],['niedrig','Niedrig']];
 const nStatus = n => (n && STATUS_W.some(w => w[0] === n.status)) ? n.status : 'offen';
@@ -2554,7 +2352,6 @@ const ACHSEN = {
   prio:   { name:'Priorität', feld:'prio',   von:nPrio,   werte:() => PRIO_W },
   person: { name:'Person',    feld:'person', von:nPerson, werte:() => [...personen().map(p => [p, p]), ['', 'Niemand']] }
 };
-const ACHS_REIHE = ['status','prio','person'];
 /* ═══════ Tag-Gruppen ═══════
    Innerhalb einer Kategorie (bzw. eines Themas, einer Würfelzelle) stehen
    Notizen mit gleichem Tag nacheinander – darin erst nach Status (offen,
@@ -2595,198 +2392,9 @@ function gruppenHtml(gruppen, fn, order){
     return '<div class="tgr">' + g.notes.map(n => { order.push(n); return fn(n); }).join('') + '</div>';
   }).join('');
 }
-const wf = { s:'status', z:'prio', ebene:null };
-try {
-  const g = JSON.parse(localStorage.getItem('noteos.wuerfel') || 'null');
-  if (g && ACHSEN[g.s] && ACHSEN[g.z] && g.s !== g.z){ wf.s = g.s; wf.z = g.z; }
-} catch(e){}
-const wfE = () => ACHS_REIHE.find(a => a !== wf.s && a !== wf.z);
-/* Blickwinkel des Würfels – Ziehen dreht ihn, ⌖ stellt ihn zurück. */
-const WF_BLICK = { rx:58, rz:-38 };
-const wfBlick = { ...WF_BLICK };
-const WF_BLICKE = {
-  schraeg: { name:'Schräg', rx:58, rz:-38 },
-  oben:    { name:'Oben',   rx:0,  rz:0 },
-  seite:   { name:'Seite',  rx:78, rz:-14 }
-};
-const wfBlickIst = k => Math.abs(wfBlick.rx - WF_BLICKE[k].rx) < .5 && Math.abs(wfBlick.rz - WF_BLICKE[k].rz) < .5;
-function wfBlickFahren(ziel){
-  const cin = $('.cube-in');
-  /* auf dem kürzesten Weg drehen */
-  let rz = ziel.rz; while (rz - wfBlick.rz > 180) rz -= 360; while (rz - wfBlick.rz < -180) rz += 360;
-  wfBlick.rx = ziel.rx; wfBlick.rz = rz;
-  if (cin){
-    cin.classList.add('faehrt');
-    wfBlickSetzen(cin);
-    clearTimeout(wfBlickFahren.t);
-    wfBlickFahren.t = setTimeout(() => cin.classList.remove('faehrt'), 750);
-  }
-  $$('.cube-blick').forEach(b => b.classList.toggle('on', wfBlickIst(b.dataset.blick)));
-  wfMerken();
-}
-try {
-  const g = JSON.parse(localStorage.getItem('noteos.wuerfel') || 'null');
-  if (g && isFinite(g.rx) && isFinite(g.rz)){ wfBlick.rx = Math.min(90, Math.max(0, +g.rx)); wfBlick.rz = +g.rz; }
-} catch(e){}
-function wfMerken(){ try { localStorage.setItem('noteos.wuerfel', JSON.stringify({ s:wf.s, z:wf.z, rx:Math.round(wfBlick.rx), rz:Math.round(wfBlick.rz) })); } catch(e){} }
 function statusLabel(v){ return (STATUS_W.find(w => w[0] === v) || STATUS_W[0])[1]; }
 function prioLabel(v){ return (PRIO_W.find(w => w[0] === v) || PRIO_W[1])[1]; }
-function wertLabel(achse, v){ return achse === 'status' ? statusLabel(v) : achse === 'prio' ? prioLabel(v) : (v || 'Niemand'); }
 
-function kanbanKarte(n, zeigeEbene){
-  const e = wfE();
-  const meta = zeigeEbene
-    ? '<span class="kc-chip">'+esc(ACHSEN[e].name)+': '+esc(wertLabel(e, ACHSEN[e].von(n)))+'</span>' : '';
-  const fertig = nStatus(n) === 'erledigt';
-  return '<div class="kc'+(fertig ? ' done' : '')+'" data-note="'+n.id+'" tabindex="0" role="button"'
-    + ' data-ws="'+esc(ACHSEN[wf.s].von(n))+'" data-wz="'+esc(ACHSEN[wf.z].von(n))+'" data-we="'+esc(ACHSEN[e].von(n))+'"'
-    + ' style="--acc:'+n.accent+'" aria-label="'+esc(n.title)+' öffnen">'
-    + '<div class="kc-top"><span class="kc-dot"></span><span class="kc-cat">'+esc(n.category)+'</span>'
-    +   '<span class="kc-acts">'
-    +     '<button class="kc-ok" type="button" title="'+(fertig ? 'Wieder öffnen' : 'Erledigt')+'" aria-label="'+(fertig ? 'Wieder öffnen' : 'Als erledigt markieren')+'">'+(fertig ? '↺' : '✓')+'</button>'
-    +     '<button class="kc-del" type="button" title="In den Papierkorb" aria-label="In den Papierkorb">✕</button>'
-    +   '</span></div>'
-    + '<div class="kc-t">'+esc(n.title)+'</div>'
-    + (meta ? '<div class="kc-m">'+meta+'</div>' : '')
-    + '</div>';
-}
-let wfPlatz = {};                 /* Ebene → angezeigter Platz im Stapel (0 = unten) */
-function wfTauschen(){
-  const cin = $('.cube-in');
-  if (!cin) return;
-  const teile = $$('.cube-in [data-k]').filter(el => el.style.getPropertyValue('--k') !== el.dataset.k);
-  const topWeg = cin.style.getPropertyValue('--top') !== cin.dataset.top;
-  if (!teile.length && !topWeg) return;
-  cin.classList.add('tauscht');
-  void cin.offsetWidth;                                   /* alten Platz erst zeichnen */
-  requestAnimationFrame(() => {
-    teile.forEach(el => el.style.setProperty('--k', el.dataset.k));
-    cin.style.setProperty('--top', cin.dataset.top);
-    clearTimeout(wfTauschen.t);
-    wfTauschen.t = setTimeout(() => cin.classList.remove('tauscht'), 900);
-  });
-}
-/* Erledigte Notizen liegen je Zelle gestaffelt als Stapel; ein Klick fächert ihn auf. */
-const wfAufgefaechert = new Set();
-function kcStapel(fertig, key){
-  if (!fertig.length) return '';
-  const auf = wfAufgefaechert.has(key);
-  const n = fertig.length;
-  return '<div class="kc-stapel'+(auf ? ' auf' : '')+'" data-key="'+esc(key)+'" style="--n:'+Math.min(n, 4)+'">'
-    + '<button class="kc-stapel-kopf" type="button" aria-expanded="'+auf+'"'
-    +   ' title="'+(auf ? 'Stapel schließen' : 'Stapel auffächern')+'">'
-    +   '<span>✓ '+n+' erledigt</span><i>'+(auf ? '▴' : '▾')+'</i></button>'
-    + '<div class="kc-stapel-k">'
-    +   fertig.map((x, i) => kanbanKarte(x, wf.ebene === null).replace('style="--acc:', 'style="--i:'+Math.min(i, 4)+';--acc:')).join('')
-    + '</div></div>';
-}
-function wuerfelBild(list, sp, ze, eb, e){
-  /* Zählen je Ebene und Zelle – über die gefilterte Liste, nicht nur die Schicht. */
-  const z = {};
-  let max = 1;
-  list.forEach(n => {
-    const k = ACHSEN[e].von(n)+'|'+ACHSEN[wf.z].von(n)+'|'+ACHSEN[wf.s].von(n);
-    z[k] = (z[k] || 0) + 1; max = Math.max(max, z[k]);
-  });
-  /* Die markierte Ebene tauscht den Platz mit der obersten. Gezeichnet
-     wird erst am alten Platz, wfTauschen() schiebt sie dann animiert hin. */
-  const oben = eb.length - 1, gew = eb.findIndex(w => w[0] === wf.ebene);
-  /* Fahrstuhl: die gewählte Ebene fährt frei über alle, die übrigen rücken
-     in ihrer Reihenfolge eng zusammen. */
-  const DICHT = .32, ABSTAND = 1.35;
-  const platz = k => gew < 0 ? k : k === gew ? (oben - 1) * DICHT + ABSTAND : (k < gew ? k : k - 1) * DICHT;
-  const topNeu = gew < 0 ? oben : (oben - 1) * DICHT + ABSTAND;
-  const topAlt = ('__top|'+e) in wfPlatz ? wfPlatz['__top|'+e] : topNeu;
-  const neuePlaetze = {};
-  const ebenen = eb.map(([v, lab], k) => {
-    const schl = e+'|'+v, ziel = platz(k);
-    const alt = schl in wfPlatz ? wfPlatz[schl] : ziel;
-    neuePlaetze[schl] = ziel;
-    const summe = list.filter(n => ACHSEN[e].von(n) === v).length;
-    const zellen = ze.map(([zv]) => sp.map(([sv]) => {
-      const c = z[v+'|'+zv+'|'+sv] || 0;
-      const st = c ? c / max : 0;
-      return '<i class="'+(c ? (st < .45 ? 'lo' : '') : 'leer')+'" data-s="'+esc(sv)+'" data-z="'+esc(zv)+'" style="--c:'+st.toFixed(2)+'">'+(c || '')+'</i>';
-    }).join('')).join('');
-    const an = wf.ebene === v;
-    return '<button class="cube-l'+(an ? ' on' : '')+(wf.ebene !== null && !an ? ' aus' : '')+'" type="button" data-ebene="'+esc(v)+'"'
-      + ' style="--k:'+alt+'" data-k="'+ziel+'" aria-pressed="'+(an ? 'true' : 'false')+'"'
-      + ' aria-label="Ebene '+esc(lab)+': '+summe+' Notizen">'
-      + '<span class="cube-g">'+zellen+'</span></button>'
-      + '<button class="cube-ll'+(an ? ' on' : '')+(wf.ebene !== null && !an ? ' aus' : '')+'" type="button" tabindex="-1"'
-      +   ' data-ebene="'+esc(v)+'" style="--k:'+alt+'" data-k="'+ziel+'" aria-hidden="true">'+esc(lab)+'<b>'+summe+'</b></button>';
-  }).join('');
-  neuePlaetze['__top|'+e] = topNeu;
-  wfPlatz = neuePlaetze;
-  const achsen = '<div class="cube-ach" aria-hidden="true">'
-    + '<span class="cube-lin x"></span><span class="cube-lin y"></span><span class="cube-lin z"></span>'
-    + '<span class="cube-tit x">'+esc(ACHSEN[wf.s].name)+'</span>'
-    + '<span class="cube-tit y">'+esc(ACHSEN[wf.z].name)+'</span>'
-    + '<span class="cube-tit z">'+esc(ACHSEN[e].name)+' ↕</span>'
-    + sp.map(([, lab], i) => '<span class="cube-cl" style="--i:'+i+'" title="'+esc(lab)+'">'+esc(lab)+'</span>').join('')
-    + ze.map(([, lab], i) => '<span class="cube-rl" style="--i:'+i+'" title="'+esc(lab)+'">'+esc(lab)+'</span>').join('')
-    + '</div>';
-  const gf = Math.min(.32, .9 / Math.max(eb.length - 1, 1));
-  const cubeVars = '--n:'+eb.length+';--gf:'+gf.toFixed(3)+';--cols:'+sp.length+';--rows:'+ze.length
-    + ';--m:'+Math.max(sp.length, ze.length);
-  const marken = eb.map(([v, lab], k) => {
-    const summe = list.filter(n => ACHSEN[e].von(n) === v).length;
-    return '<button class="cube-tag'+(wf.ebene === v ? ' on' : '')+'" type="button" data-ebene="'+esc(v)+'" style="--k:'+k+'">'
-      + esc(lab)+' <b>'+summe+'</b></button>';
-  }).join('');
-  return '<div class="cube-wrap">'
-    + '<div class="cube" style="'+cubeVars+'" title="Ziehen dreht den Würfel · Doppelklick stellt ihn zurück">'
-    +   '<div class="cube-in'+(gew >= 0 ? ' gewaehlt' : '')+(wfBlick.rx < 20 ? ' flach' : '')+'" data-top="'+topNeu+'" style="--top:'+topAlt+';--rx:'+wfBlick.rx+'deg;--rz:'+wfBlick.rz+'deg">'+achsen+ebenen+'</div></div>'
-    + '<div class="cube-leg">'
-    +   '<div class="cube-ax"><span class="ax x">→</span> Spalten <select class="wf-sel" data-ach="s" aria-label="Spalten">'
-    +     ACHS_REIHE.map(a => '<option value="'+a+'"'+(a === wf.s ? ' selected' : '')+'>'+ACHSEN[a].name+'</option>').join('')+'</select></div>'
-    +   '<div class="cube-ax"><span class="ax y">↓</span> Zeilen <select class="wf-sel" data-ach="z" aria-label="Zeilen">'
-    +     ACHS_REIHE.map(a => '<option value="'+a+'"'+(a === wf.z ? ' selected' : '')+'>'+ACHSEN[a].name+'</option>').join('')+'</select></div>'
-    +   '<div class="cube-ax"><span class="ax z">↗</span> Ebenen <b>'+esc(ACHSEN[e].name)+'</b>'
-    +     '<button class="wf-dreh" type="button" title="Achsen weiterdrehen" aria-label="Achsen weiterdrehen">⟳</button>'
-    +   '</div>'
-    +   '<div class="cube-ax"><span class="ax">◎</span> Blick <span class="cube-blicke" role="group" aria-label="Blickwinkel">'
-    +     Object.entries(WF_BLICKE).map(([k, b]) => '<button class="cube-blick'+(wfBlickIst(k) ? ' on' : '')+'" type="button" data-blick="'+k+'">'+b.name+'</button>').join('')
-    +   '</span></div>'
-    +   '<div class="cube-tags"><button class="cube-tag'+(wf.ebene === null ? ' on' : '')+'" type="button" data-ebene="*">Alle <b>'+list.length+'</b></button>'+marken+'</div>'
-    + '</div></div>';
-}
-function renderWuerfel(list){
-  const e = wfE();
-  const sp = ACHSEN[wf.s].werte(), ze = ACHSEN[wf.z].werte(), eb = ACHSEN[e].werte();
-  if (wf.ebene !== null && !eb.some(w => w[0] === wf.ebene)) wf.ebene = null;
-  const schicht = wf.ebene === null ? list : list.filter(n => ACHSEN[e].von(n) === wf.ebene);
-  const zellen = {};
-  sortList(schicht.slice()).forEach(n => {
-    const k = ACHSEN[wf.z].von(n)+'|'+ACHSEN[wf.s].von(n);
-    (zellen[k] = zellen[k] || []).push(n);
-  });
-  const order = [];
-  const kopf = '<div class="wf-c wf-corner">'+esc(ACHSEN[wf.z].name)+' ↓ · '+esc(ACHSEN[wf.s].name)+' →</div>'
-    + sp.map(([sv, lab]) => {
-        const n = schicht.filter(x => ACHSEN[wf.s].von(x) === sv).length;
-        return '<div class="wf-c wf-h" data-a="'+wf.s+'" data-v="'+esc(sv)+'">'+esc(lab)+'<span>'+n+'</span></div>';
-      }).join('');
-  const reihen = ze.map(([zv, zlab]) => {
-    const n = schicht.filter(x => ACHSEN[wf.z].von(x) === zv).length;
-    return '<div class="wf-c wf-rh" data-a="'+wf.z+'" data-v="'+esc(zv)+'">'+esc(zlab)+'<span>'+n+'</span></div>'
-      + sp.map(([sv]) => {
-          const karten = zellen[zv+'|'+sv] || [];
-          const offen = karten.filter(x => nStatus(x) !== 'erledigt');
-          const fertig = karten.filter(x => nStatus(x) === 'erledigt');
-          const offenHtml = gruppenHtml(tagGruppenVon(offen), x => kanbanKarte(x, wf.ebene === null), order);
-          fertig.forEach(x => order.push(x));
-          return '<div class="wf-c wf-cell'+(tagGruppen ? ' gruppiert' : '')+'" data-s="'+esc(sv)+'" data-z="'+esc(zv)+'">'
-            + offenHtml
-            + kcStapel(fertig, zv+'|'+sv)
-            + '<button class="kc-neu" type="button" title="Neue Notiz in dieser Zelle" aria-label="Neue Notiz hier">+</button></div>';
-        }).join('');
-  }).join('');
-  view = order;
-  return '<div class="wf">' + wuerfelBild(list, sp, ze, eb, e)
-    + '<div class="wf-scroll" id="wfScroll"><div class="wf-grid" style="--cols:'+sp.length+'">'+kopf+reihen+'</div></div>'
-    + '</div>';
-}
 /* Werte einer Notiz ändern und sichern – ohne Editor. */
 function darfSchreiben(){
   if (window.WBTor && WBTor.zu && WBTor.zu()){ if (WBTor.dialog) WBTor.dialog(); return false; }
@@ -2805,161 +2413,6 @@ async function notizSichern(n, meldung){
   if (reading) renderSheet();
   if (meldung) toast(meldung);
 }
-deck.addEventListener('change', e => {
-  const sel = e.target.closest('.wf-sel'); if (!sel) return;
-  const alt = wf[sel.dataset.ach], neu = sel.value;
-  const anderes = sel.dataset.ach === 's' ? 'z' : 's';
-  if (wf[anderes] === neu) wf[anderes] = alt;          /* tauschen statt doppelt belegen */
-  wf[sel.dataset.ach] = neu; wf.ebene = null; wfMerken(); renderDeck();
-});
-
-/* Ziehen mit Zeiger: Maus sofort, Finger nach kurzem Halten. */
-let zug = null, klickSperre = false;
-function zugEnde(){
-  if (!zug) return;
-  clearTimeout(zug.timer);
-  if (zug.ghost) zug.ghost.remove();
-  if (zug.card) zug.card.classList.remove('dragging');
-  $$('.wf-cell.ziel').forEach(c => c.classList.remove('ziel'));
-  document.body.classList.remove('ziehen');
-  zug = null;
-}
-function zugStart(){
-  if (!zug || zug.on) return;
-  zug.on = true;
-  hoverZu();
-  const r = zug.card.getBoundingClientRect();
-  const g = zug.card.cloneNode(true);
-  g.classList.add('kc-ghost'); g.removeAttribute('tabindex');
-  g.style.width = r.width + 'px';
-  g.style.left = r.left + 'px'; g.style.top = r.top + 'px';
-  zug.dx = zug.x - r.left; zug.dy = zug.y - r.top;
-  document.body.appendChild(g);
-  zug.ghost = g;
-  zug.card.classList.add('dragging');
-  document.body.classList.add('ziehen');
-  if (navigator.vibrate && zug.touch) { try { navigator.vibrate(12); } catch(e){} }
-}
-deck.addEventListener('pointerdown', e => {
-  const card = e.target.closest('.kc');
-  if (!card || e.target.closest('button') || (e.button !== undefined && e.button > 0)) return;
-  zug = { card, id:+card.dataset.note, x:e.clientX, y:e.clientY, on:false, touch:e.pointerType !== 'mouse', timer:null };
-  if (zug.touch) zug.timer = setTimeout(zugStart, 320);
-});
-addEventListener('pointermove', e => {
-  if (!zug) return;
-  const weit = Math.hypot(e.clientX - zug.x, e.clientY - zug.y);
-  if (!zug.on){
-    if (zug.touch){ if (weit > 10) zugEnde(); return; }   /* Finger bewegt sich: das ist Scrollen */
-    if (weit < 6) return;
-    zugStart();
-  }
-  zug.ghost.style.left = (e.clientX - zug.dx) + 'px';
-  zug.ghost.style.top = (e.clientY - zug.dy) + 'px';
-  const unter = document.elementFromPoint(e.clientX, e.clientY);
-  const zelle = unter && unter.closest ? unter.closest('.wf-cell') : null;
-  $$('.wf-cell.ziel').forEach(c => { if (c !== zelle) c.classList.remove('ziel'); });
-  if (zelle) zelle.classList.add('ziel');
-  zug.zelle = zelle;
-  /* Am Rand der Tafel weiterschieben */
-  const sc = $('#wfScroll');
-  if (sc){
-    const r = sc.getBoundingClientRect();
-    if (e.clientX > r.right - 40) sc.scrollLeft += 14; else if (e.clientX < r.left + 40) sc.scrollLeft -= 14;
-  }
-});
-document.addEventListener('touchmove', e => { if (zug && zug.on && e.cancelable) e.preventDefault(); }, { passive:false });
-addEventListener('pointerup', async () => {
-  if (!zug) return;
-  const z = zug;
-  if (!z.on){ zugEnde(); return; }
-  klickSperre = true; setTimeout(() => { klickSperre = false; }, 60);
-  const zelle = z.zelle, n = notes[z.id];
-  zugEnde();
-  if (!zelle || !n) return;
-  const sv = zelle.dataset.s, zv = zelle.dataset.z;
-  if (ACHSEN[wf.s].von(n) === sv && ACHSEN[wf.z].von(n) === zv) return;
-  if (!darfSchreiben()) return;
-  n[ACHSEN[wf.s].feld] = sv;
-  n[ACHSEN[wf.z].feld] = zv;
-  await notizSichern(n, '„'+n.title+'“: '+wertLabel(wf.s, sv)+' · '+wertLabel(wf.z, zv));
-});
-addEventListener('pointercancel', zugEnde);
-/* Würfel drehen: waagrecht ziehen dreht um die Hochachse, senkrecht kippt ihn. */
-let wfZiehen = null;
-function wfBlickSetzen(el){
-  if (!el) return;
-  el.style.setProperty('--rx', wfBlick.rx.toFixed(1)+'deg');
-  el.style.setProperty('--rz', wfBlick.rz.toFixed(1)+'deg');
-  el.classList.toggle('flach', wfBlick.rx < 20);       /* Draufsicht: Schilder lägen übereinander */
-}
-deck.addEventListener('pointerdown', e => {
-  const st = e.target.closest('.cube');
-  if (!st || (e.button !== undefined && e.button > 0)) return;
-  wfZiehen = { st, el:st.querySelector('.cube-in'), x:e.clientX, y:e.clientY, rx:wfBlick.rx, rz:wfBlick.rz, on:false };
-});
-addEventListener('pointermove', e => {
-  if (!wfZiehen) return;
-  const dx = e.clientX - wfZiehen.x, dy = e.clientY - wfZiehen.y;
-  if (!wfZiehen.on){
-    if (Math.hypot(dx, dy) < 5) return;
-    wfZiehen.on = true; wfZiehen.st.classList.add('dreht');
-  }
-  wfBlick.rz = wfZiehen.rz - dx * .45;
-  wfBlick.rx = Math.min(90, Math.max(0, wfZiehen.rx - dy * .45));
-  wfBlickSetzen(wfZiehen.el);
-});
-function wfZiehenEnde(){
-  if (!wfZiehen) return;
-  if (wfZiehen.on){
-    klickSperre = true; setTimeout(() => { klickSperre = false; }, 60);
-    wfZiehen.st.classList.remove('dreht');
-    wfBlick.rz = ((wfBlick.rz % 360) + 540) % 360 - 180;
-    wfBlickSetzen(wfZiehen.el);
-    $$('.cube-blick').forEach(b => b.classList.toggle('on', wfBlickIst(b.dataset.blick)));
-    wfMerken();
-  }
-  wfZiehen = null;
-}
-addEventListener('pointerup', wfZiehenEnde);
-/* Würfel ↔ Liste: über einer Würfelzelle leuchten ihre Karten, über einer
-   Karte ihre Zelle im Würfel. */
-let wfVerbundenSchl = null;
-function wfVerbinden(schl){
-  if (schl === wfVerbundenSchl) return;
-  wfVerbundenSchl = schl;
-  $$('.glimmt').forEach(el => el.classList.remove('glimmt'));
-  const wfEl = $('.wf');
-  if (!wfEl) return;
-  wfEl.classList.toggle('verbunden', !!schl && schl.karten);
-  if (!schl) return;
-  const q = v => CSS.escape(v);
-  const zelle = $('.cube-l[data-ebene="'+q(schl.e)+'"] .cube-g i[data-s="'+q(schl.s)+'"][data-z="'+q(schl.z)+'"]');
-  if (zelle) zelle.classList.add('glimmt');
-  if (schl.karten) $$('.wf-grid .kc[data-ws="'+q(schl.s)+'"][data-wz="'+q(schl.z)+'"][data-we="'+q(schl.e)+'"]')
-    .forEach(k => k.classList.add('glimmt'));
-}
-deck.addEventListener('pointerover', e => {
-  if (deckMode !== 'wuerfel' || wfZiehen && wfZiehen.on || zug && zug.on) return;
-  const i = e.target.closest('.cube-g i[data-s]');
-  if (i){
-    const l = i.closest('.cube-l');
-    wfVerbinden({ s:i.dataset.s, z:i.dataset.z, e:l.dataset.ebene, karten:true, id:'z' });
-    return;
-  }
-  const k = e.target.closest('.wf-grid .kc');
-  if (k){ wfVerbinden({ s:k.dataset.ws, z:k.dataset.wz, e:k.dataset.we, karten:false }); return; }
-  wfVerbinden(null);
-});
-deck.addEventListener('pointerleave', () => wfVerbinden(null));
-addEventListener('pointercancel', wfZiehenEnde);
-deck.addEventListener('dblclick', e => {
-  const st = e.target.closest('.cube');
-  if (!st) return;
-  Object.assign(wfBlick, WF_BLICK); wfBlickSetzen(st.querySelector('.cube-in')); wfMerken();
-});
-document.addEventListener('contextmenu', e => { if (zug && zug.touch) e.preventDefault(); });
-
 function togglePile(el){
   const cat = el.dataset.cat;
   openPiles.has(cat) ? openPiles.delete(cat) : openPiles.add(cat);
@@ -2974,12 +2427,10 @@ function renderDeck(){
     deck.innerHTML = '<div class="deck-empty">Keine Notiz gefunden.</div>';
     updateHero(); return;
   }
-  const sl = deckMode === 'wuerfel' && $('#wfScroll') ? $('#wfScroll').scrollLeft : 0;
   deck.innerHTML = deckMode === 'arena' ? renderArena(list)
-                 : deckMode === 'wuerfel' ? renderWuerfel(list) : renderBoard(list);
+                 : deckMode === 'bahnen' ? renderBahnen(list) : renderBoard(list);
   if (deckMode === 'arena') setupArena();
-  if (deckMode === 'wuerfel' && $('#wfScroll')) $('#wfScroll').scrollLeft = sl;
-  if (deckMode === 'wuerfel') wfTauschen();
+  if (deckMode === 'bahnen') bahnenAnsEnde();
   updateHero();
 }
 /* ───────── Tafeln: Leiste wischen, große Tafel zoomt um ───────── */
@@ -3117,16 +2568,19 @@ function bindArena(arena){
 }
 /* Mit Gruppen kann eine Notiz mehrfach in view stehen – gezählt wird jede einmal. */
 const sichtbarAnzahl = () => new Set(view).size;
+function heroZahl(){
+  const c = $('#heroCount'); if (c) c.textContent = pad3(sichtbarAnzahl()) + ' von ' + pad3(notes.length);
+}
 function updateHero(){
   const cats = new Set(notes.map(n => n.category));
   const newest = notes.reduce((a,n) => (!a || n.modifiedSort > a.modifiedSort) ? n : a, null);
-  $('#heroCount').textContent = pad3(Math.min(view.length,notes.length) ? 1 : 0) + ' — ' + pad3(notes.length);
+  heroZahl();
   $('#stats').innerHTML =
     '<span><b>'+notes.length+'</b> Notizen</span>'
     + '<span><b>'+cats.size+'</b> Kategorien</span>'
     + (sichtbarAnzahl() !== notes.length ? '<span><b>'+sichtbarAnzahl()+'</b> gefiltert</span>' : '')
     + (newest ? '<span>Zuletzt: <b>'+esc(newest.modified)+'</b></span>' : '');
-  buildScope();
+  try { nbBuehne(); artSegZeichnen(); } catch(e){}
   /* Lesekopie nur noch für die Zahl an der Kachel im Kontor – kein
      Zähler je Auftraggeber mehr, das Notizbuch steht für sich. */
   const jeStatus = { offen:0, arbeit:0, erledigt:0 };
@@ -3140,289 +2594,19 @@ function updateHero(){
   WB.schreiben(WB_NOTES_LS, { anzahl: notes.length, kategorien: cats.size, jeStatus, titel,
     zuletzt: newest ? newest.modified : null, zeit: Date.now() });
 }
-/* ───────── Glasscheiben: ein Scheibenkamm über den Bestand ─────────
-   Eine Scheibe je Notiz, Farbe = Kategorie. Die Scheibe im Ziel steht
-   offen; ihre Notiz zoomt darunter heraus. Scrollen wechselt die Notiz. */
-const panesEl = $('#panes'), trackEl = $('#panesTrack'), detailEl = $('#scopeDetail');
-const meltEl = $('#melt'), scopeEl = $('#scope');
-function playMelt(){
-  if (!meltEl || reduced()) return;
-  meltEl.classList.remove('pour');
-  void meltEl.offsetWidth;            /* Animation neu starten */
-  meltEl.classList.add('pour');
-}
-/* ── Der Auftritt der Notiz, 1,5 s am Stück ─────────────────────
-   0,00–0,30 s  das Glas fährt seitlich aus dem Kamm heraus
-   0,30–0,90 s  es breitet sich auf wie ein Buchdeckel, Titel erscheint
-   0,84–1,36 s  der Guss läuft nach unten aus dem Glas
-   0,95–1,47 s  die Notiz schmilzt darunter heraus                  */
-const SCOPE_SEQ = 1500;        /* Glas + Tropfen; die Karte kommt danach */
-let seqTimer = null;
-function scheduleScopeSequence(){
-  if (reduced()) return;
-  clearTimeout(seqTimer);
-  seqTimer = setTimeout(playScopeSequence, 170);   /* erst wenn das Ziel steht */
-}
-function playScopeSequence(){
-  if (reduced()) return;
-  const body = trackEl.querySelector('.pane.is-active .pane-body');
-  if (body && body.animate){
-    body.animate([
-      { offset:0,   opacity:0, transform:'translateY(-50%) rotateY(-48deg) scaleX(.04)' },
-      { offset:.12, opacity:1, transform:'translateY(-50%) rotateY(-47deg) scaleX(.16)' },
-      { offset:.34, opacity:1, transform:'translateY(-50%) rotateY(-45deg) scaleX(.46)' },
-      { offset:.70, opacity:1, transform:'translateY(-50%) rotateY(-25deg) scaleX(1.04)' },
-      { offset:1,   opacity:1, transform:'translateY(-50%) rotateY(-31deg) scaleX(1)' }
-    ], { duration:900, easing:'cubic-bezier(.22,.78,.24,1)', fill:'backwards' });
-    [body.querySelector('.body-kick'), body.querySelector('.body-title')].forEach((el,i) => {
-      if (el && el.animate) el.animate([{ opacity:0, transform:'translateY(9px)' }, { opacity:1, transform:'none' }],
-        { duration:360, delay:520 + i*90, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards' });
-    });
-  }
-  playMelt();
-  /* Die Detailansicht kommt erst, wenn die Tropfen zur Pfütze
-     zusammengelaufen sind – sie wächst aus dieser Pfütze heraus. */
-  if (detailEl && detailEl.animate){
-    detailEl.animate(
-      [{ opacity:0, transform:'translateY(-14px) scaleY(.06) scaleX(.42)' },
-       { opacity:1, transform:'translateY(-4px) scaleY(.7) scaleX(.92)', offset:.34 },
-       { opacity:1, transform:'translateY(0) scaleY(1.04) scaleX(1)', offset:.76 },
-       { opacity:1, transform:'none' }],
-      { duration:420, delay:SCOPE_SEQ, easing:'cubic-bezier(.24,.86,.3,1)', fill:'backwards' });
-    detailEl.querySelectorAll('.sd-kick, h2, .sd-text, .sd-tags, .sd-side').forEach((el,i) => {
-      if (el.animate) el.animate([{ opacity:0, transform:'translateY(9px)' }, { opacity:1, transform:'none' }],
-        { duration:230, delay:SCOPE_SEQ + 170 + i*42, easing:'cubic-bezier(.2,.8,.2,1)', fill:'backwards' });
-    });
-  }
-}
-let paneIdx = 0;            /* Position im aktuellen View */
-let paneCenters = [];       /* Mittelpunkte der Scheiben, für das Ziel */
-let paneNote = null;        /* Notiz, die gerade im Ziel steht */
-
-/* Im Farbblock steht die Kategorie. Tags zeigt erst die geöffnete Notiz. */
-function paneLabel(n){ return n.category; }
-function buildScope(){
-  if (!trackEl) return;
-  const keep = paneNote ? paneNote.id : null;
-  trackEl.innerHTML = view.map((n,i) => {
-    const h = 46 + Math.sin(i/3.1)*15 + Math.sin(i/7.7)*9;      /* die alte Welle, jetzt endlos */
-    const rot = Math.cos(i/3.1)*9;
-    const y = Math.sin(i/3.1)*-6;
-    const prev = view[i-1];
-    /* Nur die erste Scheibe einer Kategorie trägt die Beschriftung. */
-    const label = (!prev || prev.category !== n.category)
-      ? '<span class="pane-label">'+esc(paneLabel(n))+'</span>' : '';
-    return '<button class="pane'+(viewNeu.has(i) ? ' tg-neu' : '')+'" type="button" data-i="'+i+'" data-note="'+n.id+'" tabindex="-1"'
-      + ' style="--wc:'+n.accent+';--h:'+h.toFixed(1)+'%;--rot:'+rot.toFixed(1)+'deg;--y:'+y.toFixed(1)+'px"'
-      + ' aria-label="'+esc(n.title)+' – '+esc(n.category)+'">'
-      + '<span class="pane-glass"></span>' + label
-      + '<span class="pane-body"><span class="body-kick">'+esc(n.category)+' · '+esc(n.modified)+'</span>'
-      +   '<span class="body-title">'+esc(n.title)+'</span></span>'
-      + '</button>';
-  }).join('');
-  if (panesEl.clientWidth) measurePanes();
-  let i = 0;
-  if (keep !== null){ const k = view.findIndex(n => n.id === keep); if (k >= 0) i = k; }
-  setActivePane(i, { animate:false });
-  centerPane(i, 'auto');
-}
-function measurePanes(){
-  paneCenters = Array.from(trackEl.children).map(el => el.offsetLeft + el.offsetWidth/2);
-}
-function nearestPane(){
-  if (!paneCenters.length) return 0;
-  const c = panesEl.scrollLeft + panesEl.clientWidth/2;
-  let best = 0, bd = Infinity;
-  for (let i = 0; i < paneCenters.length; i++){
-    const d = Math.abs(paneCenters[i] - c);
-    if (d < bd){ bd = d; best = i; } else if (paneCenters[i] > c) break;
-  }
-  return best;
-}
-function centerPane(i, behavior){
-  if (!paneCenters.length || !panesEl.clientWidth) return;
-  const left = paneCenters[Math.max(0,Math.min(i,paneCenters.length-1))] - panesEl.clientWidth/2;
-  panesEl.scrollTo({ left, behavior: (behavior === 'smooth' && !reduced()) ? 'smooth' : 'auto' });
-}
-function setActivePane(i, { animate = true } = {}){
-  const kids = trackEl.children;
-  if (!kids.length){ paneIdx = 0; paneNote = null; renderScopeDetail(null); updateScopeCount(); return; }
-  i = Math.max(0, Math.min(i, kids.length - 1));
-  const prev = trackEl.querySelector('.pane.is-active');
-  if (prev){ prev.classList.remove('is-active'); prev.tabIndex = -1; }
-  const el = kids[i];
-  el.classList.add('is-active');
-  el.tabIndex = 0;
-  paneIdx = i;
-  paneNote = view[i] || null;
-  if (scopeEl && paneNote) scopeEl.style.setProperty('--acc', paneNote.accent);
-  renderScopeDetail(paneNote);
-  if (animate) scheduleScopeSequence();
-  updateScopeCount();
-}
-function updateScopeCount(){
-  const c = $('#heroCount');
-  if (!c) return;
-  c.textContent = (typeof viewMode !== 'undefined' && viewMode !== 'kamm')
-    ? pad3(sichtbarAnzahl()) + ' von ' + pad3(notes.length)
-    : pad3(view.length ? paneIdx+1 : 0) + ' — ' + pad3(view.length);
-}
-function renderScopeDetail(n){
-  if (!detailEl) return;
-  if (!n){
-    detailEl.style.removeProperty('--acc');
-    detailEl.innerHTML = '<div class="sd-empty">Keine Notiz im Ziel – Filter zurücksetzen.</div>';
-    return;
-  }
-  detailEl.style.setProperty('--acc', n.accent);
-  detailEl.innerHTML =
-    '<div class="sd-main">'
-    + '<div class="sd-kick"><span>'+pad3(paneIdx+1)+' — '+pad3(view.length)+'</span>'
-    +   '<button class="sd-cat" type="button" data-cat="'+esc(n.category)+'" '
-    +     'title="Nur diese Kategorie zeigen">'+esc(n.category)+'</button>'
-    +   '<span>'+esc(n.modified)+'</span><span>'+(n.filename ? esc(n.filename) : 'nicht gespeichert')+'</span></div>'
-    + '<h2>'+esc(n.title)+'</h2>'
-    + '<p class="sd-text">'+esc(plainExcerpt(n))+'</p>'
-    + '</div>'
-    + '<div class="sd-side"><button class="pill primary" type="button" data-open="'+n.id+'">Lesen ↗</button></div>';
-}
-/* Scrollen im Kamm setzt das Ziel neu */
-let scopeRaf = 0, snapTimer = null;
-panesEl.addEventListener('scroll', () => {
-  if (scopeRaf) return;
-  scopeRaf = requestAnimationFrame(() => {
-    scopeRaf = 0;
-    const i = nearestPane();
-    if (i !== paneIdx) setActivePane(i);
-  });
-}, { passive:true });
-/* Mausrad: senkrechtes Rad schiebt den Kamm – am Ende scrollt die Seite weiter */
-panesEl.addEventListener('wheel', e => {
-  const d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-  const max = panesEl.scrollWidth - panesEl.clientWidth;
-  if ((d <= 0 && panesEl.scrollLeft <= 0) || (d >= 0 && panesEl.scrollLeft >= max - 1)) return;
-  e.preventDefault();
-  panesEl.scrollLeft += d;
-  clearTimeout(snapTimer);
-  snapTimer = setTimeout(() => centerPane(nearestPane(), 'smooth'), 140);
-}, { passive:false });
-/* Ziehen mit Maus oder Finger */
-(function(){
-  let down = false, sx = 0, sl = 0, moved = 0;
-  panesEl.addEventListener('pointerdown', e => {
-    if (e.button !== undefined && e.button !== 0) return;
-    down = true; moved = 0; sx = e.clientX; sl = panesEl.scrollLeft;
-    panesEl.classList.add('dragging');
-  });
-  panesEl.addEventListener('pointermove', e => {
-    if (!down) return;
-    const dx = e.clientX - sx;
-    if (Math.abs(dx) > 3){ moved = Math.max(moved, Math.abs(dx)); panesEl.scrollLeft = sl - dx; }
-  });
-  const end = () => {
-    if (!down) return;
-    down = false;
-    panesEl.classList.remove('dragging');
-    if (moved > 3) centerPane(nearestPane(), 'smooth');
-    panesEl.dataset.dragged = moved > 6 ? '1' : '';     /* Ziehen ist kein Klick */
-    setTimeout(() => { panesEl.dataset.dragged = ''; }, 300);
-  };
-  ['pointerup','pointercancel','pointerleave'].forEach(ev => panesEl.addEventListener(ev, end));
-})();
-/* Klick: Scheibe ins Ziel holen – die Scheibe im Ziel öffnet die Notiz */
-trackEl.addEventListener('click', e => {
-  const p = e.target.closest('.pane');
-  if (!p || panesEl.dataset.dragged === '1') return;
-  const i = +p.dataset.i;
-  if (i === paneIdx) openNote(+p.dataset.note, p);
-  else { setActivePane(i); centerPane(i, 'smooth'); }
-});
-panesEl.addEventListener('keydown', e => {
-  if (e.key === 'ArrowLeft'){ e.preventDefault(); stepPane(-1); }
-  else if (e.key === 'ArrowRight'){ e.preventDefault(); stepPane(1); }
-  else if (e.key === 'Home'){ e.preventDefault(); setActivePane(0); centerPane(0,'smooth'); }
-  else if (e.key === 'End'){ e.preventDefault(); const l = view.length-1; setActivePane(l); centerPane(l,'smooth'); }
-});
-function stepPane(dir){
-  const i = Math.max(0, Math.min(paneIdx + dir, view.length - 1));
-  if (i === paneIdx) return;
-  setActivePane(i); centerPane(i, 'smooth');
-  const el = trackEl.children[i];
-  if (el && document.activeElement && document.activeElement.closest && document.activeElement.closest('#panes')) el.focus({ preventScroll:true });
-}
-/* Detailkarte: lesen oder nach Kategorie filtern */
-detailEl.addEventListener('click', e => {
-  const cat = e.target.closest('.sd-cat');
-  if (cat){ setCategoryFilter(activeCategory === cat.dataset.cat ? null : cat.dataset.cat); return; }
-  const open = e.target.closest('[data-open]');
-  if (open) openNote(+open.dataset.open, trackEl.children[paneIdx]);
-});
 function setCategoryFilter(cat){
   activeCategory = cat || null;
   const btn = $('#catBtn');
   btn.hidden = !activeCategory;
-  if (activeCategory){ btn.textContent = 'Kategorie: ' + activeCategory + '  ✕'; btn.classList.add('on'); }
+  if (activeCategory){ btn.textContent = (String(activeCategory).indexOf('issue:') === 0 ? 'Issue: ' : 'Kategorie: ') + gruppeLabel(activeCategory) + '  ✕'; btn.classList.add('on'); }
   renderDeck();
 }
 $('#catBtn').addEventListener('click', () => setCategoryFilter(null));
-/* Geöffnete Notiz und Ziel laufen synchron */
-function syncScope(id){
-  const i = posOf(id);
-  if (i < 0 || i === paneIdx) return;
-  setActivePane(i, { animate:false });
-  centerPane(i, 'auto');
-}
 deck.addEventListener('click', e => {
-  if (klickSperre) return;                                  /* Ziehen ist kein Klick */
-  /* Würfel */
-  const ebene = e.target.closest('[data-ebene]');
-  if (ebene){
-    const v = ebene.dataset.ebene;
-    wf.ebene = (v === '*' || wf.ebene === v) ? null : v;
-    renderDeck(); return;
-  }
-  const blick = e.target.closest('.cube-blick');
-  if (blick){ wfBlickFahren(WF_BLICKE[blick.dataset.blick]); return; }
-  if (e.target.closest('.cube-reset')){
-    Object.assign(wfBlick, WF_BLICK); wfBlickSetzen($('.cube-in')); wfMerken(); return;
-  }
-  if (e.target.closest('.wf-dreh')){
-    const e3 = wfE(); wf.s = wf.z; wf.z = e3; wf.ebene = null;   /* Spalten ← Zeilen ← Ebenen */
-    wfMerken(); renderDeck(); return;
-  }
-  const stapel = e.target.closest('.kc-stapel');
-  if (stapel && (e.target.closest('.kc-stapel-kopf') || (!stapel.classList.contains('auf') && !e.target.closest('.kc-acts')))){
-    const key = stapel.dataset.key;
-    wfAufgefaechert.has(key) ? wfAufgefaechert.delete(key) : wfAufgefaechert.add(key);
-    renderDeck(); return;
-  }
-  const neu = e.target.closest('.kc-neu');
-  if (neu){
-    const zelle = neu.closest('.wf-cell');
-    const vor = { status:'offen', prio:'mittel', person:'' };
-    vor[ACHSEN[wf.s].feld] = zelle.dataset.s;
-    vor[ACHSEN[wf.z].feld] = zelle.dataset.z;
-    if (wf.ebene !== null) vor[ACHSEN[wfE()].feld] = wf.ebene;
-    openEditor(vor);
-    return;
-  }
-  const kc = e.target.closest('.kc');
-  if (kc){
-    const n = notes[+kc.dataset.note];
-    if (!n) return;
-    if (e.target.closest('.kc-ok')){
-      if (!darfSchreiben()) return;
-      const fertig = nStatus(n) === 'erledigt';
-      n.status = fertig ? 'offen' : 'erledigt';
-      notizSichern(n, '„'+n.title+'“ '+(fertig ? 'wieder offen.' : 'erledigt.'));
-      return;
-    }
-    if (e.target.closest('.kc-del')){ if (darfSchreiben()) notizWeg(n); return; }
-    openNote(n.id, kc);
-    return;
-  }
   const cf = e.target.closest('.cat-filter');
   if (cf){ setCategoryFilter(activeCategory === cf.dataset.cat ? null : cf.dataset.cat); return; }
+  const perle = e.target.closest('.perle');
+  if (perle){ openNote(+perle.dataset.note, perle); return; }
   const sticky = e.target.closest('.sticky');
   const pileHead = e.target.closest('.pile-head');
   const stack = e.target.closest('.pile-stack');
@@ -3432,16 +2616,6 @@ deck.addEventListener('click', e => {
   const arena = e.target.closest('.arena');
   if (arena && arena.dataset.dragged === '1') return;      /* Wischen ist kein Klick */
   if (sticky){ openNote(+sticky.dataset.note, sticky); return; }
-});
-deck.addEventListener('keydown', e => {
-  const kc = e.target.closest && e.target.closest('.kc');
-  if (!kc || e.target !== kc) return;
-  if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openNote(+kc.dataset.note, kc); }
-  else if (e.key === 'Delete' || e.key === 'Backspace'){
-    e.preventDefault();
-    const n = notes[+kc.dataset.note];
-    if (n && darfSchreiben()) notizWeg(n);
-  }
 });
 $('#search').addEventListener('input', e => { searchQuery = e.target.value; renderDeck(); });
 $$('.seg button[data-sort]').forEach(b => b.addEventListener('click', () => {
@@ -3454,12 +2628,11 @@ $$('.seg button[data-sort]').forEach(b => b.addEventListener('click', () => {
    die alte Ansicht ab, die Bühne fährt auf die neue Höhe, die neue
    Ansicht kommt herein – kein Sprung. */
 const stage = $('#stage');
-const VIEW_EL = { kamm:'#viewKamm', board:'#viewDeck', arena:'#viewDeck', wuerfel:'#viewDeck' };
+const VIEW_EL = { bahnen:'#viewDeck', board:'#viewDeck', arena:'#viewDeck' };
 const LEADS = {
-  kamm:'Jede Scheibe ist eine Notiz. Der Kamm zeigt den ganzen Bestand: scrollen bringt eine Scheibe ins Ziel, sie steht offen und zoomt darunter heraus.',
-  board:'Die Werkbank: je Kategorie ein Haufen Glaskörper. Haufen antippen breitet ihn aus, ein Körper öffnet die Notiz.',
+  bahnen:'Je Issue eine Bahn, die Notizen als Perlen in Zeitfolge – links die älteste, rechts die jüngste. Leuchtende Perlen sind offene Fragen und To-dos.',
+  board:'Die Werkbank: je Issue (ohne Issue je Kategorie) ein Haufen Glaskörper. Haufen antippen breitet ihn aus, ein Körper öffnet die Notiz.',
   arena:'Oben die Themen – je nach Sortierung Kategorie, Anfangsbuchstabe oder Zeitraum. Unten die große Tafel mit den ausgebreiteten Zetteln; wischen wechselt das Thema.',
-  wuerfel:'Kanban in drei Richtungen: Status, Priorität und Person. Zwei davon bilden die Tafel, die dritte schichtet sie zum Würfel – eine Schicht antippen zeigt nur sie. Karten ziehen ändert die Werte.'
 };
 let switching = false, pendingView = null;
 function viewEl(mode){ return $(VIEW_EL[mode]); }
@@ -3469,8 +2642,7 @@ function applyView(){
   $$('.seg button[data-view]').forEach(x => x.classList.toggle('active', x.dataset.view === viewMode));
   const lead = $('#lead');
   if (lead) lead.innerHTML = LEADS[viewMode];
-  if (viewMode === 'kamm'){ measurePanes(); centerPane(paneIdx, 'auto'); scheduleScopeSequence(); }
-  updateScopeCount();
+  heroZahl();
 }
 function switchView(next){
   if (!VIEW_EL[next]) return;
@@ -3488,12 +2660,10 @@ function switchView(next){
     ghost.removeAttribute('id');
     ghost.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
     ghost.classList.add('view-ghost','is-on');
-    const gp = ghost.querySelector('.panes');
     stage.appendChild(ghost);
-    if (gp) gp.scrollLeft = panesEl.scrollLeft;
   }
   viewMode = next;
-  if (next !== 'kamm') deckMode = next;
+  deckMode = next;
   try { localStorage.setItem('noteos.view', viewMode); } catch(e){}
   renderDeck();
   applyView();
@@ -3521,7 +2691,7 @@ $('#home').addEventListener('click', e => {
 let waveTimer = null;
 addEventListener('resize', () => {
   clearTimeout(waveTimer);
-  waveTimer = setTimeout(() => { measurePanes(); centerPane(paneIdx, 'auto'); stripAffordance(); }, 200);
+  waveTimer = setTimeout(() => { stripAffordance(); }, 200);
 });
 
 /* ───────── Tag-Filter ───────── */
@@ -3661,7 +2831,9 @@ function renderSheet(){
   sheet.style.setProperty('--acc', n.accent);
   curPos = posOf(n.id);
   const pos = viewPos(n), total = view.length || notes.length;
-  const tags = n.tags.map(t => '<span class="tag">'+esc(t)+'</span>').join('');
+  const tags = n.tags.filter(t => t !== issueVon(n)).map(t => '<span class="tag">'+esc(t)+'</span>').join('');
+  const iss = issueVon(n), artTag = (n.art ? '<span class="tag art" style="--ac:'+artFarbe(n.art)+'">'+esc(n.art)+(offenArt(n) ? ' · offen' : '')+'</span>' : '')
+    + (iss ? '<button type="button" class="tag" data-issue-filter="'+esc(iss)+'" title="Alle Notizen zu diesem Issue">'+esc(iss)+(issueTitel(iss) ? ' · '+esc(issueTitel(iss)) : '')+'</button>' : '');
   sheet.innerHTML =
     '<div class="s-kick"><span>'+pad3(pos)+' — '+pad3(total)+'</span><span class="rule"></span><span>'+esc(n.category)+'</span></div>'
     + '<h1>'+esc(n.title)+'</h1>'
@@ -3670,7 +2842,7 @@ function renderSheet(){
     +   '<span class="kb-p" data-p="'+nPrio(n)+'">Priorität '+esc(prioLabel(nPrio(n)))+'</span>'
     +   '<span class="kb-w">'+(nPerson(n) ? esc(nPerson(n)) : 'niemand zugeteilt')+'</span></div>'
     + (n.source ? '<div class="s-source">Importiert aus: '+esc(n.source)+'</div>' : '')
-    + '<div class="s-tags">'+tags+'</div>'
+    + '<div class="s-tags">'+artTag+tags+'</div>'
     + '<div class="s-rule"></div>'
     + '<div class="s-body">'+contentToHtml(n.content)+'</div>'
     + '<div class="s-foot"><span>'+(n.filename ? esc(n.filename) : 'nicht gespeichert')+'</span>'
@@ -3678,7 +2850,6 @@ function renderSheet(){
   $('#barIdx').textContent = pad3(pos);
   $('#barName').textContent = n.title;
   $('#barTag').textContent = n.category;
-  syncScope(n.id);
   const i = curPos;
   $('#prevBtn').disabled = i <= 0;
   $('#nextBtn').disabled = i < 0 || i >= view.length - 1;
@@ -3756,20 +2927,15 @@ addEventListener('keydown', e => {
   if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
   if (e.key === 'Escape' && reading){ closeNote(); return; }
   if (!reading){
-    /* 1 2 3 schalten die Ansicht, die Pfeile blättern im Kamm. */
-    if (e.key === '1'){ e.preventDefault(); switchView('kamm'); return; }
+    /* 1 2 3 schalten die Ansicht. */
+    if (e.key === '1'){ e.preventDefault(); switchView('bahnen'); return; }
     if (e.key === '2'){ e.preventDefault(); switchView('board'); return; }
     if (e.key === '3'){ e.preventDefault(); switchView('arena'); return; }
-    if (e.key === '4'){ e.preventDefault(); switchView('wuerfel'); return; }
     if (viewMode === 'arena'){
       if (e.key === 'ArrowLeft'){ e.preventDefault(); stepArena(-1); }
       else if (e.key === 'ArrowRight'){ e.preventDefault(); stepArena(1); }
       return;
     }
-    if (viewMode !== 'kamm') return;
-    if (t && t.closest && t.closest('#panes')) return;   /* dort greift der eigene Handler */
-    if (e.key === 'ArrowLeft'){ e.preventDefault(); stepPane(-1); }
-    else if (e.key === 'ArrowRight'){ e.preventDefault(); stepPane(1); }
     return;
   }
   if (e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); stepNote(-1); }
@@ -3839,11 +3005,11 @@ addBtn.addEventListener('click', e => {
 const editorStatus = $('#editorStatus'), editorPrio = $('#editorPrio'), editorPerson = $('#editorPerson');
 function snapshotEditor(){
   return JSON.stringify({ t:editorTitle.value, c:editorCategory.value, g:editorTags.value, b:editorBody.innerHTML,
-    s:editorStatus.value, p:editorPrio.value, w:editorPerson.value });
+    s:editorStatus.value, p:editorPrio.value, w:editorPerson.value, a:$('#editorArt').value, i:$('#editorIssue').value });
 }
 const editorIsDirty = () => editorSnapshot !== null && snapshotEditor() !== editorSnapshot;
 function openEditor({ title='', category='', bodyHtml='', source=null, editId=null, tags=[],
-                      status='offen', prio='mittel', person='' } = {}){
+                      status='offen', prio='mittel', person='', art='', issue='' } = {}){
   importToken++;
   addMenu.hidden = true;
   editingNoteId = editId;
@@ -3855,6 +3021,9 @@ function openEditor({ title='', category='', bodyHtml='', source=null, editId=nu
   editorStatus.value = STATUS_W.some(w => w[0] === status) ? status : 'offen';
   editorPrio.value = PRIO_W.some(w => w[0] === prio) ? prio : 'mittel';
   editorPerson.value = person || '';
+  $('#editorArt').value = ARTEN.some(a => a[0] === art) ? art : '';
+  $('#editorIssue').value = issue || '';
+  $('#issueListe').innerHTML = [...new Set(notes.map(issueVon).filter(Boolean))].map(i => '<option value="'+esc(i)+'">').join('');
   $('#personenListe').innerHTML = personen().map(p => '<option value="'+esc(p)+'">').join('');
   pendingSource = source;
   editorSource.textContent = source ? 'Importiert aus: '+source : '';
@@ -3962,7 +3131,7 @@ $('#editBtn').addEventListener('click', () => {
   const n = notes[curIdx];
   if (!n) return;
   openEditor({ title:n.title, category:n.category, bodyHtml:contentToHtml(n.content), source:n.source||null, editId:n.id, tags:n.tags,
-               status:nStatus(n), prio:nPrio(n), person:nPerson(n) });
+               status:nStatus(n), prio:nPrio(n), person:nPerson(n), art:n.art || '', issue:issueVon(n) });
 });
 $('#editorCancel').addEventListener('click', async () => {
   if (editorIsDirty()){
@@ -4333,24 +3502,6 @@ function ablageZiel(x, y){
   if (activeCategory && activeCategory !== 'E-Mail' && !ziel.tags.includes(activeCategory)) ziel.tags.push(activeCategory);
   ['status','prio','person'].forEach(a => { if (activeMerk[a].size === 1) ziel[ACHSEN[a].feld] = [...activeMerk[a]][0]; });
   let el = null, text = activeCategory || activeTags.size || merkAnzahl() ? 'in die gefilterte Ansicht' : 'als neue Notiz';
-  if (viewMode === 'wuerfel' && !editorView.classList.contains('active')){
-    const unter = document.elementFromPoint(x, y);
-    const e3 = wfE();
-    const zelle = unter && unter.closest('.wf-cell, .cube-g i[data-s]');
-    const ebeneEl = unter && unter.closest('.cube-l, .cube-ll');
-    let ebene = wf.ebene;
-    if (ebeneEl && ebeneEl.dataset.ebene !== undefined && ebeneEl.dataset.ebene !== '*') ebene = ebeneEl.dataset.ebene;
-    if (ebene !== null) ziel[ACHSEN[e3].feld] = ebene;
-    if (zelle){
-      el = zelle;
-      ziel[ACHSEN[wf.s].feld] = zelle.dataset.s;
-      ziel[ACHSEN[wf.z].feld] = zelle.dataset.z;
-    } else if (ebeneEl) el = ebeneEl;
-    if (zelle || ebene !== null){
-      text = [zelle ? wertLabel(wf.s, zelle.dataset.s) : '', zelle ? wertLabel(wf.z, zelle.dataset.z) : '',
-              ebene !== null ? wertLabel(e3, ebene) : ''].filter(Boolean).join(' · ');
-    }
-  }
   return { ziel, el, text };
 }
 function ablageMarkieren(el){
@@ -4552,7 +3703,9 @@ async function speichereEditor({ stumm = false } = {}){
   if (!title || !category){ editorHint.textContent = 'Bitte Titel und Kategorie angeben.'; return null; }
   const tags = tagsBereinigen(editorTags.value.split(','), category);
   const content = htmlToMarkdown(editorBody);
-  const kanban = { status: editorStatus.value, prio: editorPrio.value, person: editorPerson.value.trim() };
+  const issueNeu = $('#editorIssue').value.trim().toUpperCase();
+  const kanban = { status: editorStatus.value, prio: editorPrio.value, person: editorPerson.value.trim(),
+    art: $('#editorArt').value, issue: issueNeu, issueTitel: issueNeu ? issueTitel(issueNeu) : '' };
   const now = new Date();
   const saveBtn = $('#editorSave');
   saveBtn.disabled = true;
@@ -4615,7 +3768,6 @@ async function speichereEditor({ stumm = false } = {}){
     if (activeTags.size && !newNote.tags.some(t => [...activeTags].some(a => a.toLowerCase() === t.toLowerCase()))){ activeTags.clear(); updateTagBtn(); }
     if (activeCategory && newNote.category !== activeCategory){ setCategoryFilter(null); }
     renderDeck();
-    syncScope(newNote.id);
     landNewCard(newNote);
     WB.melden('noteos', { was:'neu' });
     if (!stumm) savedToast(newNote.title, true);
@@ -4644,8 +3796,9 @@ async function notizAnlegen(f){
   const n = {
     id, title:f.title, category:f.category, tags:tagsBereinigen(f.tags || [], f.category), agbId:f.agbId || null,
     status:f.status || 'offen', prio:f.prio || 'mittel', person:f.person || '',
+    art:f.art || '', issue:f.issue || '', issueTitel:f.issueTitel || '',
     accent: shade(colorForCategory(f.category), ((id%5)-2)*0.025),
-    created: fmt(now), createdSort: now.getTime(), modified: fmt(now), modifiedSort: now.getTime(),
+    created: fmt(f.erstellt || now), createdSort: (f.erstellt || now).getTime(), modified: fmt(f.erstellt || now), modifiedSort: (f.erstellt || now).getTime(),
     author: f.author || 'Du', source: f.source || null,
     content: f.content && f.content.length ? f.content : ['(Kein Inhalt)'],
     filename: slugify(f.title, taken)
@@ -4812,7 +3965,7 @@ $('#teilOk').addEventListener('click', async () => {
 /* ═══════ Hilfe ═══════
    Die Beschreibungen stehen nicht mehr dauernd auf der Seite, sondern
    hinter „?“ (Taste ? öffnet sie auch). Die aktuelle Ansicht steht oben. */
-const VIEW_NAME = { kamm:'Kamm', board:'Haufen', arena:'Tafeln', wuerfel:'Würfel' };
+const VIEW_NAME = { bahnen:'Bahnen', board:'Haufen', arena:'Tafeln' };
 function hilfeAuf(){
   closePopoversExcept(null);
   const andere = Object.keys(VIEW_NAME).filter(k => k !== viewMode);
@@ -4820,13 +3973,10 @@ function hilfeAuf(){
       '<h3>Diese Ansicht · '+VIEW_NAME[viewMode]+'</h3><p class="h-jetzt">'+esc(LEADS[viewMode])+'</p>'
     + '<h3>Die anderen Ansichten</h3>'
     + andere.map(k => '<p><b>'+VIEW_NAME[k]+'</b> – '+esc(LEADS[k])+'</p>').join('')
-    + '<h3>Kamm bedienen</h3>'
-    + '<p>Scrollen, Ziehen oder <kbd>←</kbd> <kbd>→</kbd> bringt eine Scheibe ins Ziel. Klick auf die offene Scheibe '
-    + 'oder „Lesen ↗“ öffnet die Notiz, <kbd>Esc</kbd> legt sie zurück.</p>'
-    + '<h3>Würfel bedienen</h3>'
-    + '<p>Würfel mit Maus oder Finger ziehen dreht ihn, Doppelklick stellt ihn zurück. '
-    + 'Karten zwischen Zellen ziehen ändert Status, Priorität oder Person (am Telefon: kurz halten, dann ziehen). '
-    + '<b>✓</b> erledigt · <b>✕</b> in den Papierkorb (rückgängig machbar) · <b>+</b> legt in der Zelle an.</p>'
+    + '<h3>Art und Issue</h3>'
+    + '<p>Jede Notiz kann eine <b>Art</b> tragen (Info · Frage · Entscheidung · To-do) und zu einem <b>Issue</b> gehören. '
+    + 'Fragen und To-dos bleiben offen, bis du sie mit <b>✓</b> abhakst. Im <b>Notiz-Kreis</b> wechselt das Mausrad '
+    + 'links die Art und rechts das Issue; <kbd>Strg</kbd>+<kbd>Enter</kbd> speichert.</p>'
     + '<h3>Gruppen &amp; Kategorien</h3>'
     + '<p><b>Gruppiert</b> stellt Notizen mit gleichem Tag nacheinander – darin nach Status, dann Priorität; '
     + 'zwischen den Gruppen ist mehr Abstand. Eine Notiz mit mehreren Tags steht in jeder Gruppe. '
@@ -4836,11 +3986,10 @@ function hilfeAuf(){
     + '<p><b>Im Editor:</b> Cursor setzen, „✂ Am Cursor teilen“ – alles danach wird eine eigene Notiz. '
     + '<b>In der Leseansicht:</b> ✂ teilt an jeder Überschrift; vorher siehst du, was entsteht.</p>'
     + '<h3>Tastenkürzel</h3><dl>'
-    + '<dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></dt><dd>Kamm · Haufen · Tafeln · Würfel</dd>'
-    + '<dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>blättern – Scheiben im Kamm, Themen bei den Tafeln, Notizen beim Lesen</dd>'
+    + '<dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Bahnen · Haufen · Tafeln</dd>'
+    + '<dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>blättern – Themen bei den Tafeln, Notizen beim Lesen</dd>'
     + '<dt><kbd>Bild↑</kbd> <kbd>Bild↓</kbd></dt><dd>Notiz zurück/weiter beim Lesen</dd>'
     + '<dt><kbd>Esc</kbd></dt><dd>Notiz schließen, Menü oder Dialog zu</dd>'
-    + '<dt><kbd>Entf</kbd></dt><dd>ausgewählte Würfel-Karte in den Papierkorb</dd>'
     + '<dt><kbd>?</kbd></dt><dd>diese Hilfe</dd></dl>';
   $('#hilfeOverlay').hidden = false;
   setTimeout(() => $('#hilfeZu').focus(), 40);
@@ -4921,6 +4070,9 @@ function noteToMarkdown(n){
   if (n.prio) fm.push('prioritaet: '+nPrio(n));
   if (nPerson(n)) fm.push('person: '+nPerson(n).replace(/[\r\n]/g,' '));
   if (n.source) fm.push('source: '+n.source);
+  if (n.art) fm.push('art: '+n.art);
+  if (n.issue) fm.push('issue: '+n.issue);
+  if (n.issueTitel) fm.push('issue_titel: '+String(n.issueTitel).replace(/[\r\n]/g,' '));
   fm.push('---', '');
   return fm.join('\n') + linesToMd(n.content);
 }
@@ -4949,6 +4101,9 @@ function parseMarkdownFile(text, filename, fileLastMod){
     status: STATUS_W.some(w => w[0] === meta.status) ? meta.status : 'offen',
     prio: PRIO_W.some(w => w[0] === meta.prioritaet) ? meta.prioritaet : 'mittel',
     person: meta.person ? String(meta.person).trim() : '',
+    art: ARTEN.some(a => a[0] === meta.art) ? meta.art : '',
+    issue: meta.issue ? String(meta.issue).trim() : '',
+    issueTitel: meta.issue_titel ? String(meta.issue_titel).trim() : '',
     content: contentLines.length ? contentLines : ['(Kein Inhalt)'],
     filename, fileMtime: fileLastMod
   };
@@ -5407,11 +4562,11 @@ $('#delBtn').addEventListener('click', () => {
    dort bleibt es beim Antippen. */
 const hv = $('#hover');
 let hvTimer = null, hvId = null;
-const HV_SEL = '.kc, .pile.open .sticky, .wb.is-front .sticky';
+const HV_SEL = '.pile.open .sticky, .wb.is-front .sticky, .perle';
 function hoverZu(){ clearTimeout(hvTimer); hvTimer = null; hvId = null; hv.hidden = true; hv.classList.remove('on'); }
 function hoverAuf(el){
   const n = notes[+el.dataset.note];
-  if (!n || zug || reading) return;
+  if (!n || reading) return;
   hvId = n.id;
   hv.style.setProperty('--acc', n.accent);
   hv.innerHTML =
@@ -5471,31 +4626,13 @@ async function schnellAbholen(){
   }
   schnellLaeuft = true;
   try { localStorage.setItem(SCHNELL_LS, '[]'); } catch(e){ schnellLaeuft = false; return; }
-  const zurueck = [], taken = new Set(notes.map(n => n.filename).filter(Boolean));
+  const zurueck = [];
   let neu = 0;
   for (const e of ein){
     try {
-      const zeilen = String(e.text || '').split(/\r?\n/);
-      const i0 = Math.max(0, zeilen.findIndex(z => z.trim()));
-      const title = ((zeilen[i0] || '').trim().replace(/^#+\s*/, '') || 'Schnellnotiz').slice(0, 90);
-      const rest = zeilen.slice(i0 + 1).map(z => z.replace(/\s+$/, '') || '&nbsp;');
-      while (rest.length && rest[0] === '&nbsp;') rest.shift();
-      while (rest.length && rest[rest.length-1] === '&nbsp;') rest.pop();
-      const d = new Date(e.t || Date.now());
-      const meta = '*Schnellnotiz aus ' + mdEsc(e.w || 'einem Werkzeug')
-        + (e.auftrag && e.auftrag.id ? ' · Auftrag ' + mdEsc(e.auftrag.id) + (e.auftrag.titel ? ' – ' + mdEsc(e.auftrag.titel) : '') : '')
-        + ' · ' + d.toLocaleString('de-DE', { dateStyle:'short', timeStyle:'short' }) + '*';
-      const category = 'Schnellnotiz';
-      const id = notes.length;
-      const n = { id, title, category, tags: tagsBereinigen(e.auftrag && e.auftrag.id ? [e.auftrag.id] : [], category),
-        agbId:null, status:'offen', prio:'mittel', person:'',
-        accent: shade(colorForCategory(category), ((id%5)-2)*0.025),
-        created: fmt(d), createdSort: d.getTime(), modified: fmt(d), modifiedSort: d.getTime(),
-        author:'Du', source:'Schnellnotiz' + (e.w ? ' · ' + e.w : ''),
-        content: rest.length ? rest.concat(['&nbsp;', meta]) : [meta], filename: slugify(title, taken) };
-      taken.add(n.filename);
-      if (fsMode === 'fs') await writeNoteFile(n); else await idbPutNote(n);
-      notes.push(n); neu++;
+      await notizAusText({ text:e.text, t:e.t, w:e.w || 'einem Werkzeug', art:e.art,
+        issue:e.auftrag && e.auftrag.id ? String(e.auftrag.id) : '', issueTitel:e.auftrag && e.auftrag.titel ? String(e.auftrag.titel) : '' });
+      neu++;
     } catch(err){ zurueck.push(e); }
   }
   if (zurueck.length){ try { localStorage.setItem(SCHNELL_LS, JSON.stringify(zurueck.concat(schnellLesen()))); } catch(e){} }
@@ -5511,11 +4648,242 @@ addEventListener('storage', e => { if (e.key === SCHNELL_LS && e.newValue && e.n
 WB.horchen('schnellnotiz', () => schnellAbholen());
 document.addEventListener('visibilitychange', () => { if (!document.hidden) schnellAbholen(); });
 
+/* ═══════ Ordnung nach Issue und Art (seit 07.12.2026) ═══════
+   Jede Notiz kann eine Art tragen (Info · Frage · Entscheidung · To-do) und zu
+   einem Issue gehören. Beides steht im Notizkopf (art, issue, issue_titel).
+   Frage und To-do gelten als offen, bis sie erledigt sind (Status). Ältere
+   Notizen ohne Feld finden ihr Issue über einen Tag wie RQONE00002.
+   Startseite: Notiz-Kreis (rechts Issues, links Art) und Kacheln; Ansicht
+   „Bahnen“: je Issue eine Spur, die Notizen als Perlen in Zeitfolge. */
+const NB_KP = 'wb-kapazitaetenplaner-auftraege', NB_AKT = 'wb-aktiver-auftrag';
+function nbLk(){ try { return JSON.parse(localStorage.getItem(NB_KP) || 'null'); } catch(e){ return null; } }
+function nbIssueTitelAusLk(id){
+  const d = nbLk(), a = d && Array.isArray(d.auftraege) ? d.auftraege.find(x => x.id === id) : null;
+  return a ? (a.titel || '') : '';
+}
+function issueTitel(id){
+  if (!id) return '';
+  const n = notes.find(x => issueVon(x) === id && x.issueTitel);
+  return (n && n.issueTitel) || nbIssueTitelAusLk(id) || '';
+}
+function gruppeVon(n){ const i = issueVon(n); return i ? 'issue:' + i : n.category; }
+function gruppeLabel(k){
+  if (String(k).indexOf('issue:') !== 0) return k;
+  const id = k.slice(6), t = issueTitel(id);
+  return id + (t ? ' · ' + t : '');
+}
+function gruppeAkzent(k, l){
+  if (String(k).indexOf('issue:') === 0){ let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) % 360; return 'hsl(' + h + ' 62% 62%)'; }
+  return l && l[0] ? l[0].accent : 'var(--amber)';
+}
+
+/* ── Bühne: Satz, Chips, Kacheln ───────────────────────── */
+const nbTag = d => { const x = new Date(d); return x.toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit' }); };
+function nbBuehne(){
+  const d = new Date(), kw = (() => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), n = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - n); return Math.ceil(((t - new Date(Date.UTC(t.getUTCFullYear(), 0, 1))) / 864e5 + 1) / 7); })();
+  const dat = $('#nbDatum'); if (dat) dat.textContent = new Intl.DateTimeFormat('de-DE', { weekday:'long', day:'numeric', month:'long' }).format(d).replace(',', ' ·') + ' · KW ' + kw;
+  const fr = notes.filter(n => n.art === 'Frage' && offenArt(n)).length, td = notes.filter(n => n.art === 'To-do' && offenArt(n)).length;
+  const woche = Date.now() - 7 * 864e5, ent = notes.filter(n => n.art === 'Entscheidung' && (n.createdSort || n.modifiedSort) >= woche).length;
+  const lead = $('#nbLead');
+  if (lead) lead.innerHTML = !notes.length ? '<b>Noch leer</b> – im Kreis die erste Notiz schreiben.'
+    : (fr || td) ? '<b>' + [fr ? fr + (fr === 1 ? ' offene Frage' : ' offene Fragen') : '', td ? td + ' To-do' + (td === 1 ? '' : 's') : ''].filter(Boolean).join(' und ') + '</b> – der Rest ist notiert.'
+    : '<b>Alles beantwortet</b> – nichts Offenes in deinen Notizen.';
+  const ein = schnellLesen().length;
+  const chips = ARTEN.map(([k]) => { const z = k === 'Frage' || k === 'To-do' ? notes.filter(n => n.art === k && offenArt(n)).length : notes.filter(n => n.art === k).length;
+    const wort = { Info:['Info','Infos'], Frage:['Frage offen','Fragen offen'], Entscheidung:['Entscheidung','Entscheidungen'], 'To-do':['To-do offen','To-dos offen'] }[k][z === 1 ? 0 : 1];
+    return '<button type="button" class="nb-chip' + (activeArt.has(k) ? ' an' : '') + '" data-art="' + k + '" style="--c:' + artFarbe(k) + '" aria-pressed="' + activeArt.has(k) + '"><i></i><span><b>' + z + '</b> ' + wort + '</span></button>'; }).join('')
+    + (ein ? '<span class="nb-chip" style="--c:var(--text-3)"><i></i><span><b>' + ein + '</b> im Eingang</span></span>' : '')
+    + (ent ? '' : '');
+  const c = $('#nbChips'); if (c) c.innerHTML = chips;
+  nbKacheln();
+  if (window.NK) NK.neu();
+}
+function nbZeile(n, mitOk){
+  const i = issueVon(n);
+  return '<div class="nb-zl" role="button" tabindex="0" data-open-note="' + n.id + '"><span><b>' + esc(n.title) + '</b><small>' + esc((i ? i + ' · ' : '') + nbTag(n.createdSort || n.modifiedSort)) + '</small></span>'
+    + (mitOk ? '<button type="button" class="nb-ok" data-erledigt="' + n.id + '" title="Erledigt" aria-label="Als erledigt markieren">✓</button>' : '') + '</div>';
+}
+function nbKacheln(){
+  const box = $('#nbKacheln'); if (!box) return;
+  const neu = (a, b) => (b.createdSort || b.modifiedSort) - (a.createdSort || a.modifiedSort);
+  const fr = notes.filter(n => n.art === 'Frage' && offenArt(n)).sort(neu);
+  const td = notes.filter(n => n.art === 'To-do' && offenArt(n)).sort(neu);
+  const en = notes.filter(n => n.art === 'Entscheidung').sort(neu);
+  const iss = {};
+  notes.forEach(n => { const i = issueVon(n); if (!i) return; const x = iss[i] || (iss[i] = { id:i, n:0, zuletzt:0, je:{} });
+    x.n++; x.zuletzt = Math.max(x.zuletzt, n.modifiedSort || 0); if (n.art) x.je[n.art] = (x.je[n.art] || 0) + (offenArt(n) || n.art === 'Info' || n.art === 'Entscheidung' ? 1 : 0); });
+  const il = Object.keys(iss).map(k => iss[k]).sort((a, b) => b.zuletzt - a.zuletzt);
+  const kachel = (c, ic, klein, gross, inhalt) => '<article class="nb-k" style="--c:' + c + '"><div class="nb-kk"><span class="nb-ic">' + ic + '</span><span class="nb-nm"><small>' + klein + '</small><b>' + gross + '</b></span></div>' + inhalt + '</article>';
+  const liste = (l, ok, leer) => l.length ? l.slice(0, 5).map(n => nbZeile(n, ok)).join('') + (l.length > 5 ? '<p class="nb-mehr">+ ' + (l.length - 5) + ' weitere</p>' : '') : '<p class="nb-leer">' + leer + '</p>';
+  box.innerHTML = kachel(artFarbe('Frage'), '?', 'Offene Fragen', fr.length ? fr.length + ' warten' : 'Keine offen', liste(fr, true, 'Alle Fragen sind beantwortet.'))
+    + kachel(artFarbe('To-do'), '✓', 'To-dos', td.length ? td.length + ' offen' : 'Nichts offen', liste(td, true, 'Nichts zu tun.'))
+    + kachel(artFarbe('Entscheidung'), '◆', 'Entscheidungen', en.length ? 'Zuletzt getroffen' : 'Noch keine', liste(en, false, 'Entscheidungen erscheinen hier.'))
+    + kachel('var(--amber)', '#', 'Je Issue', il.length ? il.length + ' Issues' : 'Noch keine', il.length ? il.slice(0, 5).map(x =>
+        '<button type="button" class="nb-zl" data-issue-filter="' + esc(x.id) + '"><span><b>' + esc(x.id) + '</b><small>' + esc(issueTitel(x.id) || x.n + ' Notizen') + '</small></span>'
+        + '<span class="nb-iss">' + ARTEN.filter(([k]) => x.je[k]).map(([k]) => '<em style="--ac:' + artFarbe(k) + '" title="' + k + '">' + x.je[k] + '</em>').join('') + '</span></button>').join('')
+        : '<p class="nb-leer">Notizen mit Issue erscheinen hier.</p>');
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('#nbChips [data-art], .art-seg [data-art]');
+  if (a){ const k = a.dataset.art; activeArt.has(k) ? activeArt.delete(k) : activeArt.add(k); artSegZeichnen(); renderDeck(); return; }
+  const ok = e.target.closest('[data-erledigt]');
+  if (ok){ e.stopPropagation(); const n = notes[+ok.dataset.erledigt]; if (!n || !darfSchreiben()) return;
+    n.status = 'erledigt'; notizSichern(n, '„' + n.title + '“ erledigt.'); return; }
+  const f = e.target.closest('[data-issue-filter]');
+  if (f){ if (reading) closeNote(); setCategoryFilter('issue:' + f.dataset.issueFilter); const s = $('#stage'); if (s) s.scrollIntoView({ behavior:reduced() ? 'auto' : 'smooth', block:'start' }); return; }
+  const o = e.target.closest('[data-open-note]');
+  if (o && !e.target.closest('[data-erledigt]')) openNote(+o.dataset.openNote, o);
+});
+document.addEventListener('keydown', e => { const o = e.target.closest && e.target.closest('[data-open-note]'); if (o && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); openNote(+o.dataset.openNote, o); } });
+function artSegZeichnen(){
+  const s = $('#artSeg'); if (!s) return;
+  s.innerHTML = ARTEN.map(([k]) => '<button type="button" data-art="' + k + '" class="' + (activeArt.has(k) ? 'on' : '') + '" style="--c:' + artFarbe(k) + '" aria-pressed="' + activeArt.has(k) + '"><i></i>' + k + '</button>').join('');
+}
+
+/* ── Notiz-Kreis: schreiben in der Mitte, rechts Issues, links Art ── */
+var NK = (function(){
+  const box = $('#nk'); if (!box) return null;
+  const S = { l:0, r:0 }, B = { l:[], r:[] };
+  box.innerHTML = '<div class="nk-werk"><div class="nk-bogen l" role="listbox" aria-label="Art" tabindex="0"></div>'
+    + '<div class="nk-mitte"><div class="nk-kreis"><div class="nk-ring"></div><div class="nk-skala"></div><div class="nk-scheibe"></div><div class="nk-art"></div>'
+    + '<textarea aria-label="Neue Notiz" placeholder="Was soll festgehalten werden?"></textarea><div class="nk-zahl"></div></div></div>'
+    + '<div class="nk-bogen r" role="listbox" aria-label="Issue" tabindex="0"></div></div>'
+    + '<div class="nk-unten"><span class="nk-kx"></span><button type="button" class="pill primary" data-nk-sichern title="Strg+Enter">Notiz speichern</button></div>';
+  const ta = $('textarea', box), kreis = $('.nk-kreis', box);
+  function issues(){
+    const d = nbLk(), ich = d && d.angemeldet, ak = (() => { try { return JSON.parse(localStorage.getItem(NB_AKT) || 'null'); } catch(e){ return null; } })();
+    const m = new Map();
+    if (ak && ak.id) m.set(ak.id, { id:ak.id, titel:ak.titel || issueTitel(ak.id) });
+    (d && Array.isArray(d.auftraege) ? d.auftraege : []).forEach(a => { if (ich && (a.beteiligt || []).some(b => String(b).toLowerCase() === String(ich).toLowerCase())) if (!m.has(a.id)) m.set(a.id, { id:a.id, titel:a.titel || '', st:a.stand && (a.stand.text || a.stand.k) }); });
+    notes.slice().sort((a, b) => (b.modifiedSort || 0) - (a.modifiedSort || 0)).forEach(n => { const i = issueVon(n); if (i && !m.has(i)) m.set(i, { id:i, titel:issueTitel(i) }); });
+    const l = [...m.values()].map(x => ({ id:x.id, titel:x.titel || x.id, sub:x.id + (x.st ? ' · ' + x.st : ''), c:'var(--teal)' }));
+    l.push({ id:'', titel:'Ohne Issue', sub:'allgemeine Notiz', c:'var(--text-3)' });
+    return l;
+  }
+  function zeichnen(){
+    B.l = ARTEN.map(([k]) => ({ id:k, titel:k, c:artFarbe(k) })); B.r = issues();
+    ['l', 'r'].forEach(s => { if (S[s] >= B[s].length) S[s] = 0;
+      $('.nk-bogen.' + s, box).innerHTML = '<span class="nk-bt">' + (s === 'r' ? 'Issue' : 'Art') + '</span>' + B[s].map((x, i) =>
+        '<button type="button" class="nk-pt" data-s="' + s + '" data-i="' + i + '" role="option" style="--c:' + x.c + '" title="' + esc(x.titel + (x.sub ? ' – ' + x.sub : '')) + '"><i></i><span><b>' + esc(x.titel) + '</b>' + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</span></button>').join(''); });
+    lage();
+  }
+  function lage(ziehen){
+    const schmal = matchMedia('(max-width:760px)').matches, r = parseFloat(getComputedStyle(box).getPropertyValue('--r')) || 136, lang = kreis.classList.contains('lang');
+    ['l', 'r'].forEach(s => $$('.nk-bogen.' + s + ' .nk-pt', box).forEach((p, i) => {
+      const d = i - S[s], ad = Math.abs(d), sicht = ad <= 2;
+      p.classList.toggle('vorn', d === 0); p.setAttribute('aria-selected', String(d === 0));
+      if (schmal){ p.style.transform = ''; if (d === 0 && ziehen) try { p.scrollIntoView({ block:'nearest', inline:'center' }); } catch(e){} return; }
+      const w = d * 25 * Math.PI / 180, R = r + 22;
+      let x = lang ? 0 : R * Math.cos(w) - R; const y = lang ? d * 60 : R * Math.sin(w);
+      if (s === 'l') x = -x;
+      p.style.transform = 'translate(' + x.toFixed(1) + 'px,calc(-50% + ' + y.toFixed(1) + 'px)) scale(' + (1 - ad * .08).toFixed(2) + ')';
+      p.style.filter = ad ? 'blur(' + (ad * 1.5) + 'px)' : 'none';
+      p.style.opacity = sicht ? String(1 - ad * .3) : '0';
+      p.style.pointerEvents = sicht ? 'auto' : 'none'; p.style.zIndex = String(10 - ad);
+    }));
+    const a = B.l[S.l] || B.l[0], i = B.r[S.r];
+    kreis.style.setProperty('--c', a ? a.c : 'var(--amber)');
+    $('.nk-art', box).textContent = a ? a.titel : '';
+    $('.nk-kx', box).innerHTML = '<b>' + esc(a ? a.titel : '') + '</b>' + (i && i.id ? ' zu <b>' + esc(i.id) + '</b> ' + esc(i.titel !== i.id ? i.titel : '') : ' · ohne Issue');
+  }
+  function laenge(){
+    const lang = kreis.classList.contains('lang'), z = ta.value.split('\n').length;
+    if (!lang && (ta.scrollHeight > ta.clientHeight + 2 || z > 4 || ta.value.length > 120)){ kreis.classList.add('lang'); lage(); }
+    else if (lang && ta.value.length < 90 && z <= 3){ kreis.classList.remove('lang'); lage(); }
+    $('.nk-zahl', box).textContent = ta.value.length ? ta.value.length + ' Zeichen · Strg+Enter speichert' : 'Erste Zeile wird der Titel';
+  }
+  function drehen(s, d){ const n = B[s].length; const neu = Math.max(0, Math.min(n - 1, S[s] + d)); if (neu === S[s]) return; S[s] = neu; lage(true); }
+  async function sichern(){
+    const text = ta.value.trim(); if (!text){ ta.focus(); return; }
+    if (fsMode === 'none'){ toast('Erst einen Ordner verbinden – dann landet die Notiz dort.'); return; }
+    if (!darfSchreiben()) return;
+    const a = B.l[S.l], i = B.r[S.r];
+    try {
+      const n = await notizAusText({ text, art:a.id, issue:i && i.id || '', issueTitel:i && i.id ? i.titel : '', w:'Notizbuch' });
+      ta.value = ''; kreis.classList.remove('lang'); laenge(); lage();
+      renderDeck(); WB.melden('noteos', { was:'neu' }); landNewCard(n);
+      toast(a.id + (i && i.id ? ' zu ' + i.id : '') + ' gespeichert.');
+    } catch(err){ toast('Speichern fehlgeschlagen – Ordnerzugriff prüfen.'); }
+  }
+  ta.addEventListener('input', laenge);
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); sichern(); }
+    else if (e.altKey && /Arrow(Up|Down)/.test(e.key)){ e.preventDefault(); drehen('r', e.key === 'ArrowDown' ? 1 : -1); }
+    else if (e.altKey && /Arrow(Left|Right)/.test(e.key)){ e.preventDefault(); drehen('l', e.key === 'ArrowRight' ? 1 : -1); } });
+  box.addEventListener('click', e => {
+    const p = e.target.closest('.nk-pt'); if (p){ S[p.dataset.s] = +p.dataset.i; lage(true); return; }
+    if (e.target.closest('[data-nk-sichern]')) sichern();
+  });
+  $$('.nk-bogen', box).forEach(b => b.addEventListener('keydown', e => { if (!/Arrow/.test(e.key)) return; e.preventDefault(); drehen(b.classList.contains('r') ? 'r' : 'l', /Down|Right/.test(e.key) ? 1 : -1); }));
+  let summe = 0;
+  $('.nk-werk', box).addEventListener('wheel', e => {
+    if (matchMedia('(max-width:760px)').matches) return;
+    if (e.target === ta && ta.scrollHeight > ta.clientHeight + 2) return;
+    const k = kreis.getBoundingClientRect(), s = e.clientX < k.left + k.width / 2 ? 'l' : 'r';
+    e.preventDefault(); summe += e.deltaY;
+    if (Math.abs(summe) >= 40 || e.deltaMode === 1){ drehen(s, summe > 0 ? 1 : -1); summe = 0; }
+  }, { passive:false });
+  addEventListener('resize', () => { clearTimeout(lage.t); lage.t = setTimeout(() => lage(), 120); });
+  addEventListener('storage', e => { if (e.key === NB_KP || e.key === NB_AKT) zeichnen(); });
+  zeichnen(); laenge();
+  return { neu(){ const a = B.r[S.r] && B.r[S.r].id; zeichnen(); const j = B.r.findIndex(x => x.id === a); if (j >= 0){ S.r = j; lage(); } } };
+})();
+
+/* Neue Notiz aus einem Text (Notiz-Kreis und Eingang der Werkzeuge) */
+async function notizAusText(e){
+  const zeilen = String(e.text || '').split(/\r?\n/);
+  const i0 = Math.max(0, zeilen.findIndex(z => z.trim()));
+  const title = ((zeilen[i0] || '').trim().replace(/^#+\s*/, '') || 'Notiz').slice(0, 90);
+  const rest = zeilen.slice(i0 + 1).map(z => z.replace(/\s+$/, '') || '&nbsp;');
+  while (rest.length && rest[0] === '&nbsp;') rest.shift();
+  while (rest.length && rest[rest.length-1] === '&nbsp;') rest.pop();
+  const d = new Date(e.t || Date.now());
+  const category = e.w && e.w !== 'Notizbuch' ? 'Schnellnotiz' : (e.issue ? 'Arbeit' : 'Notiz');
+  const meta = e.w && e.w !== 'Notizbuch' ? ['&nbsp;', '*Schnellnotiz aus ' + mdEsc(e.w) + ' · ' + d.toLocaleString('de-DE', { dateStyle:'short', timeStyle:'short' }) + '*'] : [];
+  const n = await notizAnlegen({ title, category, tags:e.issue ? [e.issue] : [], status:'offen', prio:'mittel', person:'',
+    source:e.w && e.w !== 'Notizbuch' ? 'Schnellnotiz · ' + e.w : null, content:rest.concat(rest.length ? meta : meta.slice(1)),
+    art:ARTEN.some(([k]) => k === e.art) ? e.art : '', issue:e.issue || '', issueTitel:e.issueTitel || '', erstellt:d });
+  return n;
+}
+
+/* ── Ansicht Bahnen ─────────────────────────────────────── */
+function renderBahnen(list){
+  const by = {};
+  list.forEach(n => (by[gruppeVon(n)] = by[gruppeVon(n)] || []).push(n));
+  const zeit = n => n.createdSort || n.modifiedSort || 0;
+  const keys = Object.keys(by).sort((a, b) => {
+    const ia = a.indexOf('issue:') === 0, ib = b.indexOf('issue:') === 0;
+    if (ia !== ib) return ia ? -1 : 1;
+    return Math.max(...by[b].map(zeit)) - Math.max(...by[a].map(zeit));
+  });
+  const order = [];
+  const html = '<div class="bahnen">' + keys.map(k => {
+    const l = by[k].slice().sort((a, b) => zeit(a) - zeit(b)), istIssue = k.indexOf('issue:') === 0;
+    l.forEach(n => order.push(n));
+    const je = {}; l.forEach(n => { if (n.art) je[n.art] = (je[n.art] || 0) + 1; });
+    let letzterTag = '';
+    return '<section class="bahn" style="--acc:' + gruppeAkzent(k, l) + '"><div class="bahn-kopf">'
+      + '<small>' + (istIssue ? esc(k.slice(6)) : 'Kategorie') + ' · ' + l.length + ' Notiz' + (l.length === 1 ? '' : 'en') + '</small>'
+      + '<b>' + esc(istIssue ? (issueTitel(k.slice(6)) || k.slice(6)) : k) + '</b>'
+      + '<span class="bahn-zahl">' + ARTEN.filter(([a]) => je[a]).map(([a]) => '<em style="--ac:' + artFarbe(a) + '">' + je[a] + ' ' + a + '</em>').join('') + '</span>'
+      + '<button class="cat-filter" type="button" data-cat="' + esc(k) + '" title="Nur diese Spur zeigen">nur diese</button></div>'
+      + '<div class="bahn-spur"><div class="bahn-faden">' + l.map(n => {
+        const t = nbTag(zeit(n)), zeigTag = t !== letzterTag; letzterTag = t;
+        const ac = n.art ? artFarbe(n.art) : n.accent;
+        return '<button type="button" class="perle' + (offenArt(n) ? ' offen' : '') + (nStatus(n) === 'erledigt' && (n.art === 'Frage' || n.art === 'To-do') ? ' erledigt' : '') + '" data-note="' + n.id + '" style="--ac:' + ac + '" aria-label="' + esc(n.title) + ' öffnen">'
+          + (zeigTag ? '<span class="perle-tag">' + t + '</span>' : '')
+          + '<span class="perle-k"><em>' + (n.art ? '<b>' + esc(n.art) + '</b>' : '') + esc(n.modified) + '</em><strong>' + esc(n.title) + '</strong><span>' + esc(plainExcerpt(n)) + '</span></span></button>'; }).join('')
+      + '</div></div></section>';
+  }).join('') + '</div>';
+  view = order;
+  return html;
+}
+function bahnenAnsEnde(){ $$('.bahn-spur').forEach(s => { s.scrollLeft = s.scrollWidth; }); }
+
 /* ───────── Start ───────── */
 WBTor.start(function(){
 renderDeck();
 applyView();
-requestAnimationFrame(() => { if (viewMode === 'kamm'){ measurePanes(); centerPane(paneIdx, 'auto'); } });
 updateTagBtn();
 initStorage();
 const startHash = /^#n(\d+)$/.exec(location.hash);
