@@ -2591,7 +2591,15 @@ function updateHero(){
   const titel = notes.filter(n => (n.status || 'offen') !== 'erledigt')
     .sort((a, b) => (b.modifiedSort || 0) - (a.modifiedSort || 0)).slice(0, 15)
     .map(n => ({ t:String(n.title || 'Ohne Titel').slice(0, 90), s:n.status || 'offen', p:n.prio || '', k:n.category || '' }));
-  WB.schreiben(WB_NOTES_LS, { anzahl: notes.length, kategorien: cats.size, jeStatus, titel,
+  /* Seit 16.12.2026: offene Notizen, älteste zuerst, mit Erstelldatum und
+     Termin – der Arbeitsplatz erinnert freundlich an alles, was lange ohne
+     Termin liegt. Nur echter Bestand (Ordner/Zwischenspeicher), nie das Schaufenster. */
+  let echt = false; try { echt = fsMode !== 'none'; } catch(e){}
+  const liegen = !echt ? [] : notes.filter(n => (n.status || 'offen') !== 'erledigt')
+    .sort((a, b) => (a.createdSort || a.modifiedSort || 0) - (b.createdSort || b.modifiedSort || 0)).slice(0, 40)
+    .map(n => ({ t:String(n.title || 'Ohne Titel').slice(0, 90), s:n.status || 'offen', a:n.art || '', p:n.prio || '',
+      c:n.createdSort || n.modifiedSort || 0, f:n.termin || '', i:n.issue || '' }));
+  WB.schreiben(WB_NOTES_LS, { anzahl: notes.length, kategorien: cats.size, jeStatus, titel, liegen,
     zuletzt: newest ? newest.modified : null, zeit: Date.now() });
 }
 function setCategoryFilter(cat){
@@ -4073,6 +4081,7 @@ function noteToMarkdown(n){
   if (n.art) fm.push('art: '+n.art);
   if (n.issue) fm.push('issue: '+n.issue);
   if (n.issueTitel) fm.push('issue_titel: '+String(n.issueTitel).replace(/[\r\n]/g,' '));
+  if (n.termin) fm.push('termin: '+n.termin);
   fm.push('---', '');
   return fm.join('\n') + linesToMd(n.content);
 }
@@ -4104,6 +4113,7 @@ function parseMarkdownFile(text, filename, fileLastMod){
     art: ARTEN.some(a => a[0] === meta.art) ? meta.art : '',
     issue: meta.issue ? String(meta.issue).trim() : '',
     issueTitel: meta.issue_titel ? String(meta.issue_titel).trim() : '',
+    termin: /^\d{4}-\d{2}-\d{2}/.test(meta.termin || meta.faellig || '') ? String(meta.termin || meta.faellig).slice(0, 10) : '',
     content: contentLines.length ? contentLines : ['(Kein Inhalt)'],
     filename, fileMtime: fileLastMod
   };
