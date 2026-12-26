@@ -158,6 +158,9 @@ h1 em{font-style:italic;font-weight:600;background:linear-gradient(94deg,var(--e
 .lead{max-width:560px;color:var(--text-2);font-size:clamp(15.5px,1.8vw,18px);margin:20px 0 0}
 .stats{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:24px;font-family:var(--mono);font-size:12.5px;color:var(--text-3)}
 .stats b{color:var(--text);font-weight:500}
+.nb-bsp{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.nb-bsp i{font-style:normal;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--accent,#F2B33D);color:#1A1204}
+.nb-bsp button{font:inherit;color:var(--text);background:none;border:1px solid var(--text-3);border-radius:999px;padding:3px 11px;min-height:26px;cursor:pointer}
 
 /* ── Bühne: immer nur eine Ansicht, weich überblendet ──────── */
 .stage{position:relative;will-change:height}
@@ -2874,8 +2877,11 @@ function updateHero(){
   const cats = new Set(notes.map(n => n.category));
   const newest = notes.reduce((a,n) => (!a || n.modifiedSort > a.modifiedSort) ? n : a, null);
   heroZahl();
+  /* Seit 26.12.2026 (Testfälle, Maik): ohne verbundenen Ordner sind das erfundene Notizen – das steht jetzt dran. */
+  const bsp = speicherGeklaert && fsMode === 'none' && notes.length > 0;
   $('#stats').innerHTML =
-    '<span><b>'+notes.length+'</b> Notizen</span>'
+    (bsp ? '<span class="nb-bsp"><i>Beispiel</i> erfundene Notizen, werden nicht gespeichert <button type="button" data-bsp-ordner>Ordner verbinden</button></span>' : '')
+    + '<span><b>'+notes.length+'</b> Notizen</span>'
     + '<span><b>'+cats.size+'</b> Kategorien</span>'
     + (sichtbarAnzahl() !== notes.length ? '<span><b>'+sichtbarAnzahl()+'</b> gefiltert</span>' : '')
     + (newest ? '<span>Zuletzt: <b>'+esc(newest.modified)+'</b></span>' : '');
@@ -4449,6 +4455,7 @@ printMenu.addEventListener('click', e => {
 const hasFSAccess = 'showDirectoryPicker' in window;
 let dirHandle = null;
 let fsMode = 'none';   /* 'fs' | 'idb' | 'none' */
+let speicherGeklaert = false;   /* erst nach dem Start ist klar, ob ein Ordner oder Zwischenspeicher da ist */
 let idbPromise = null;
 
 function idbOpen(){
@@ -4626,6 +4633,7 @@ function updateFolderStatus(errorMsg){
   const bBulk = $('#folderBulkImport'), bDisconnect = $('#folderDisconnect'), bReload = $('#folderReload');
   [bConnect,bReconnect,bBulk,bDisconnect,bReload].forEach(b => b.hidden = true);
   dot.className = 'dot-state';
+  speicherGeklaert = true; updateHero();
   if (errorMsg){ text.textContent = errorMsg; dot.classList.add('warn'); bConnect.hidden = !hasFSAccess; bBulk.hidden = false; return; }
   if (!hasFSAccess){
     text.textContent = fsMode === 'idb'
@@ -4650,6 +4658,7 @@ $('#folderBtn').addEventListener('click', e => {
   placeMenu(m, e.currentTarget, 300);
   m.hidden = !m.hidden;
 });
+$('#stats').addEventListener('click', e => { if (e.target.closest('[data-bsp-ordner]')){ e.stopPropagation(); $('#folderBtn').click(); } });
 $('#folderConnect').addEventListener('click', () => { $('#folderMenu').hidden = true; connectFolder(); });
 $('#folderReconnect').addEventListener('click', () => { $('#folderMenu').hidden = true; reconnectFolder(); });
 $('#folderBulkImport').addEventListener('click', () => { $('#folderMenu').hidden = true; $('#bulkImportInput').click(); });
